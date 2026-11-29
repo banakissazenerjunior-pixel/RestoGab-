@@ -1,0 +1,234 @@
+/* ==========================================================
+   LE DÉLICE – Feuille de style
+   Sommaire : 1. Variables · 2. Base · 3. Composants
+              4. Sections · 5. Responsive
+   ========================================================== */
+
+/* 1. VARIABLES */
+:root {
+    --green: #315b42;
+    --green-dark: #244632;
+    --gold: #d1ab6a;        /* sur fond sombre */
+    --gold-text: #7d5f2a;   /* sur fond clair (contraste AA) */
+    --ink: #2b2b2b;
+    --paper: #f7f7f2;
+    --dark: #202020;
+    --radius: 8px;
+    --font-title: Georgia, "Times New Roman", serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* 2. BASE */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+
+body {
+    font-family: var(--font-body);
+    color: var(--ink);
+    line-height: 1.6;
+}
+
+h1, h2, h3, .logo, .footer-logo { font-family: var(--font-title); }
+
+img { display: block; max-width: 100%; }
+
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+.skip-link {
+    position: absolute; left: 12px; top: -60px;
+    background: #fff; color: var(--green); padding: 10px 16px; z-index: 200;
+}
+.skip-link:focus { top: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+}
+
+/* 3. COMPOSANTS */
+.btn {
+    display: inline-block;
+    background: var(--green);
+    color: #fff;
+    padding: 12px 22px;
+    border-radius: var(--radius);
+    text-decoration: none;
+    font-weight: 600;
+    transition: background-color .2s;
+}
+.btn:hover { background: var(--green-dark); }
+.btn-light { background: #fff; color: var(--green); }
+.btn-light:hover { background: var(--paper); }
+
+.eyebrow {
+    color: var(--gold);
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-size: .85rem;
+}
+.eyebrow-dark { color: var(--gold-text); }
+
+/* 4. SECTIONS */
+
+/* Navigation */
+.site-header {
+    position: sticky; top: 0; z-index: 100;
+    background: #fff;
+    padding: 18px 7%;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, .08);
+}
+.navbar {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 15px;
+}
+.logo {
+    color: var(--green); font-size: 1.5rem; font-style: italic;
+    font-weight: 700; text-decoration: none;
+}
+.nav-links { display: flex; list-style: none; gap: 25px; }
+.nav-links a { text-decoration: none; color: var(--ink); }
+.nav-links a:hover { color: var(--green); }
+
+/* Accueil */
+.hero {
+    min-height: 550px;
+    display: flex; align-items: center;
+    padding: 60px 7%;
+    color: #fff;
+    background:
+        linear-gradient(rgba(0, 0, 0, .55), rgba(0, 0, 0, .55)),
+        url("../assets/images/restaurant.jpg") center / cover no-repeat;
+}
+.hero-content { max-width: 600px; }
+.hero h1 { font-size: clamp(2.1rem, 5vw, 3.1rem); line-height: 1.2; margin: 15px 0; }
+.hero .lead { margin-bottom: 24px; font-size: 1.1rem; }
+
+/* À propos */
+.about {
+    padding: 90px 7%;
+    color: #fff;
+    text-align: center;
+    background:
+        linear-gradient(rgba(20, 34, 26, .88), rgba(20, 34, 26, .88)),
+        url("../assets/images/restaurant.jpg") center / cover no-repeat;
+}
+.about-content { max-width: 680px; margin: 0 auto; }
+.about h2 { font-size: clamp(1.75rem, 4vw, 2.2rem); margin: 15px 0; }
+.about p:not(.eyebrow) { margin-bottom: 24px; }
+
+/* Menu */
+.menu { background: var(--paper); padding: 80px 7%; }
+.section-title { text-align: center; margin-bottom: 40px; }
+.section-title h2 { font-size: clamp(1.75rem, 4vw, 2.2rem); margin-top: 8px; }
+
+.menu-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+.menu-card {
+    display: block;
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+    transition: transform .2s, box-shadow .2s;
+}
+a.menu-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0, 0, 0, .12); }
+.menu-card.is-unavailable { opacity: .6; }
+.menu-card.is-unavailable .price { color: #777; }
+.card-more { display: inline-block; margin-top: 10px; color: var(--green); font-weight: 600; }
+.card-more::after { content: " \2192"; }
+.menu-card .menu-photo { display: block; width: 100%; height: 220px; object-fit: cover; }
+.photo-vide { background: linear-gradient(135deg, #dfe8e1, #c6d6cb); }
+.menu-status { grid-column: 1 / -1; text-align: center; color: #5b5b5b; padding: 30px 0; }
+.card-content { padding: 20px; }
+.card-content h3 { margin-bottom: 8px; }
+.price { color: var(--green); font-weight: 700; margin-top: 14px; }
+
+/* Réservation */
+.reservation { background: #fff; padding: 80px 7%; }
+.reservation-form {
+    max-width: 640px; margin: 0 auto;
+    background: var(--paper); padding: 35px;
+    border-radius: 10px; box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+}
+.reservation-form label { display: block; font-weight: 600; margin-bottom: 6px; }
+.reservation-form input,
+.reservation-form select,
+.reservation-form textarea {
+    width: 100%; padding: 13px; margin-bottom: 20px;
+    border: 1px solid #cfcfcf; border-radius: var(--radius);
+    background: #fff; font: inherit; color: var(--ink);
+}
+.reservation-form textarea { resize: vertical; }
+.reservation-form input:focus,
+.reservation-form select:focus,
+.reservation-form textarea:focus { border-color: var(--green); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.reservation-form .btn { width: 100%; padding: 15px; font-size: 1rem; border: none; cursor: pointer; }
+.form-status { min-height: 1.4em; margin-bottom: 12px; font-size: .95rem; }
+.form-status.error { color: #a12626; }
+.form-status.ok { color: #2d6a3e; }
+.form-note { margin-top: 12px; font-size: .9rem; color: #5b5b5b; text-align: center; }
+
+/* Contact */
+.contact {
+    background: var(--green); color: #fff;
+    text-align: center; padding: 70px 20px;
+}
+.contact h2 { font-size: clamp(1.6rem, 4vw, 2rem); margin-bottom: 12px; }
+.contact p { margin-bottom: 24px; }
+
+/* Pied de page */
+.site-footer { background: var(--dark); color: #fff; text-align: center; padding: 30px 20px; }
+.footer-logo { font-size: 1.2rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+
+/* Page détail d'un plat */
+.dish-page { background: var(--paper); padding: 40px 7% 80px; min-height: 70vh; }
+.back-link { display: inline-block; margin-bottom: 28px; color: var(--green); font-weight: 600; text-decoration: none; }
+.back-link:hover { text-decoration: underline; }
+.dish {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center;
+    max-width: 1000px; margin: 0 auto;
+}
+.dish-photo { width: 100%; height: 440px; object-fit: cover; border-radius: 10px; box-shadow: 0 4px 18px rgba(0, 0, 0, .12); }
+.dish-info h1 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.2; margin-bottom: 14px; }
+.dish-desc { font-size: 1.1rem; margin-bottom: 20px; }
+.dish-price { font-size: 1.8rem; font-weight: 700; color: var(--green); margin-bottom: 26px; }
+.btn-order { font-size: 1.1rem; padding: 15px 36px; }
+.dish-note { margin-top: 16px; font-size: .9rem; color: #5b5b5b; }
+
+/* 5. RESPONSIVE */
+@media (max-width: 900px) {
+    .menu-container { grid-template-columns: repeat(2, 1fr); }
+    .dish { grid-template-columns: 1fr; gap: 28px; }
+    .dish-photo { height: 320px; }
+}
+
+@media (max-width: 600px) {
+    .site-header { padding: 14px 5%; position: static; }
+    .navbar { flex-direction: column; }
+    .nav-links { justify-content: center; flex-wrap: wrap; gap: 12px 20px; }
+    .nav-btn { display: none; }
+    .hero { min-height: 420px; padding: 40px 6%; }
+    .about, .menu, .reservation { padding: 50px 6%; }
+    .reservation-form { padding: 24px; }
+    .form-row { grid-template-columns: 1fr; gap: 0; }
+    .menu-container { grid-template-columns: 1fr; }
+    .dish-page { padding: 28px 5% 60px; }
+    .btn-order { display: block; text-align: center; }
+}
+
+
+/* Accès discret à l’administration */
+.admin-footer-link { margin-top: 10px; font-size: .8rem; }
+.admin-footer-link a { color: #d1ab6a; text-decoration: none; }
+.admin-footer-link a:hover { text-decoration: underline; }
+
+/* Images personnalisées depuis l’espace restaurateur */
+.site-logo-image{display:block;max-height:52px;max-width:190px;width:auto;object-fit:contain}.site-gallery{padding:75px 7%;background:#fff}.site-gallery[hidden]{display:none}.site-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:1200px;margin:0 auto}.site-gallery-grid img{width:100%;height:260px;object-fit:cover;border-radius:10px;box-shadow:0 3px 14px rgba(0,0,0,.08)}@media(max-width:900px){.site-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.site-gallery{padding:50px 6%}.site-gallery-grid{grid-template-columns:1fr}.site-gallery-grid img{height:230px}}
