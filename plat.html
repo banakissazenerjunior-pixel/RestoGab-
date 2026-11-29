@@ -5,12 +5,248 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#315b42">
     <title>Plat – Le Délice</title>
-    <link rel="stylesheet" href="css/style.css">
+    <style>
+/* ==========================================================
+   LE DÉLICE – Feuille de style
+   Sommaire : 1. Variables · 2. Base · 3. Composants
+              4. Sections · 5. Responsive
+   ========================================================== */
+
+/* 1. VARIABLES */
+:root {
+    --green: #315b42;
+    --green-dark: #244632;
+    --gold: #d1ab6a;        /* sur fond sombre */
+    --gold-text: #7d5f2a;   /* sur fond clair (contraste AA) */
+    --ink: #2b2b2b;
+    --paper: #f7f7f2;
+    --dark: #202020;
+    --radius: 8px;
+    --font-title: Georgia, "Times New Roman", serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* 2. BASE */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+
+body {
+    font-family: var(--font-body);
+    color: var(--ink);
+    line-height: 1.6;
+}
+
+h1, h2, h3, .logo, .footer-logo { font-family: var(--font-title); }
+
+img { display: block; max-width: 100%; }
+
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+.skip-link {
+    position: absolute; left: 12px; top: -60px;
+    background: #fff; color: var(--green); padding: 10px 16px; z-index: 200;
+}
+.skip-link:focus { top: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+}
+
+/* 3. COMPOSANTS */
+.btn {
+    display: inline-block;
+    background: var(--green);
+    color: #fff;
+    padding: 12px 22px;
+    border-radius: var(--radius);
+    text-decoration: none;
+    font-weight: 600;
+    transition: background-color .2s;
+}
+.btn:hover { background: var(--green-dark); }
+.btn-light { background: #fff; color: var(--green); }
+.btn-light:hover { background: var(--paper); }
+
+.eyebrow {
+    color: var(--gold);
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-size: .85rem;
+}
+.eyebrow-dark { color: var(--gold-text); }
+
+/* 4. SECTIONS */
+
+/* Navigation */
+.site-header {
+    position: sticky; top: 0; z-index: 100;
+    background: #fff;
+    padding: 18px 7%;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, .08);
+}
+.navbar {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 15px;
+}
+.logo {
+    color: var(--green); font-size: 1.5rem; font-style: italic;
+    font-weight: 700; text-decoration: none;
+}
+.nav-links { display: flex; list-style: none; gap: 25px; }
+.nav-links a { text-decoration: none; color: var(--ink); }
+.nav-links a:hover { color: var(--green); }
+
+/* Accueil */
+.hero {
+    min-height: 550px;
+    display: flex; align-items: center;
+    padding: 60px 7%;
+    color: #fff;
+    background:
+        linear-gradient(rgba(0, 0, 0, .55), rgba(0, 0, 0, .55)),
+        url("assets/images/restaurant.jpg") center / cover no-repeat;
+}
+.hero-content { max-width: 600px; }
+.hero h1 { font-size: clamp(2.1rem, 5vw, 3.1rem); line-height: 1.2; margin: 15px 0; }
+.hero .lead { margin-bottom: 24px; font-size: 1.1rem; }
+
+/* À propos */
+.about {
+    padding: 90px 7%;
+    color: #fff;
+    text-align: center;
+    background:
+        linear-gradient(rgba(20, 34, 26, .88), rgba(20, 34, 26, .88)),
+        url("assets/images/restaurant.jpg") center / cover no-repeat;
+}
+.about-content { max-width: 680px; margin: 0 auto; }
+.about h2 { font-size: clamp(1.75rem, 4vw, 2.2rem); margin: 15px 0; }
+.about p:not(.eyebrow) { margin-bottom: 24px; }
+
+/* Menu */
+.menu { background: var(--paper); padding: 80px 7%; }
+.section-title { text-align: center; margin-bottom: 40px; }
+.section-title h2 { font-size: clamp(1.75rem, 4vw, 2.2rem); margin-top: 8px; }
+
+.menu-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+.menu-card {
+    display: block;
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+    transition: transform .2s, box-shadow .2s;
+}
+a.menu-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0, 0, 0, .12); }
+.menu-card.is-unavailable { opacity: .6; }
+.menu-card.is-unavailable .price { color: #777; }
+.card-more { display: inline-block; margin-top: 10px; color: var(--green); font-weight: 600; }
+.card-more::after { content: " \2192"; }
+.menu-card .menu-photo { display: block; width: 100%; height: 220px; object-fit: cover; }
+.photo-vide { background: linear-gradient(135deg, #dfe8e1, #c6d6cb); }
+.menu-status { grid-column: 1 / -1; text-align: center; color: #5b5b5b; padding: 30px 0; }
+.card-content { padding: 20px; }
+.card-content h3 { margin-bottom: 8px; }
+.price { color: var(--green); font-weight: 700; margin-top: 14px; }
+
+/* Réservation */
+.reservation { background: #fff; padding: 80px 7%; }
+.reservation-form {
+    max-width: 640px; margin: 0 auto;
+    background: var(--paper); padding: 35px;
+    border-radius: 10px; box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+}
+.reservation-form label { display: block; font-weight: 600; margin-bottom: 6px; }
+.reservation-form input,
+.reservation-form select,
+.reservation-form textarea {
+    width: 100%; padding: 13px; margin-bottom: 20px;
+    border: 1px solid #cfcfcf; border-radius: var(--radius);
+    background: #fff; font: inherit; color: var(--ink);
+}
+.reservation-form textarea { resize: vertical; }
+.reservation-form input:focus,
+.reservation-form select:focus,
+.reservation-form textarea:focus { border-color: var(--green); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.reservation-form .btn { width: 100%; padding: 15px; font-size: 1rem; border: none; cursor: pointer; }
+.form-status { min-height: 1.4em; margin-bottom: 12px; font-size: .95rem; }
+.form-status.error { color: #a12626; }
+.form-status.ok { color: #2d6a3e; }
+.form-note { margin-top: 12px; font-size: .9rem; color: #5b5b5b; text-align: center; }
+
+/* Contact */
+.contact {
+    background: var(--green); color: #fff;
+    text-align: center; padding: 70px 20px;
+}
+.contact h2 { font-size: clamp(1.6rem, 4vw, 2rem); margin-bottom: 12px; }
+.contact p { margin-bottom: 24px; }
+
+/* Pied de page */
+.site-footer { background: var(--dark); color: #fff; text-align: center; padding: 30px 20px; }
+.footer-logo { font-size: 1.2rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+
+/* Page détail d'un plat */
+.dish-page { background: var(--paper); padding: 40px 7% 80px; min-height: 70vh; }
+.back-link { display: inline-block; margin-bottom: 28px; color: var(--green); font-weight: 600; text-decoration: none; }
+.back-link:hover { text-decoration: underline; }
+.dish {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center;
+    max-width: 1000px; margin: 0 auto;
+}
+.dish-photo { width: 100%; height: 440px; object-fit: cover; border-radius: 10px; box-shadow: 0 4px 18px rgba(0, 0, 0, .12); }
+.dish-info h1 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.2; margin-bottom: 14px; }
+.dish-desc { font-size: 1.1rem; margin-bottom: 20px; }
+.dish-price { font-size: 1.8rem; font-weight: 700; color: var(--green); margin-bottom: 26px; }
+.btn-order { font-size: 1.1rem; padding: 15px 36px; }
+.dish-note { margin-top: 16px; font-size: .9rem; color: #5b5b5b; }
+
+/* 5. RESPONSIVE */
+@media (max-width: 900px) {
+    .menu-container { grid-template-columns: repeat(2, 1fr); }
+    .dish { grid-template-columns: 1fr; gap: 28px; }
+    .dish-photo { height: 320px; }
+}
+
+@media (max-width: 600px) {
+    .site-header { padding: 14px 5%; position: static; }
+    .navbar { flex-direction: column; }
+    .nav-links { justify-content: center; flex-wrap: wrap; gap: 12px 20px; }
+    .nav-btn { display: none; }
+    .hero { min-height: 420px; padding: 40px 6%; }
+    .about, .menu, .reservation { padding: 50px 6%; }
+    .reservation-form { padding: 24px; }
+    .form-row { grid-template-columns: 1fr; gap: 0; }
+    .menu-container { grid-template-columns: 1fr; }
+    .dish-page { padding: 28px 5% 60px; }
+    .btn-order { display: block; text-align: center; }
+}
+
+
+/* Accès discret à l’administration */
+.admin-footer-link { margin-top: 10px; font-size: .8rem; }
+.admin-footer-link a { color: #d1ab6a; text-decoration: none; }
+.admin-footer-link a:hover { text-decoration: underline; }
+
+/* Images personnalisées depuis l’espace restaurateur */
+.site-logo-image{display:block;max-height:52px;max-width:190px;width:auto;object-fit:contain}.site-gallery{padding:75px 7%;background:#fff}.site-gallery[hidden]{display:none}.site-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:1200px;margin:0 auto}.site-gallery-grid img{width:100%;height:260px;object-fit:cover;border-radius:10px;box-shadow:0 3px 14px rgba(0,0,0,.08)}@media(max-width:900px){.site-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.site-gallery{padding:50px 6%}.site-gallery-grid{grid-template-columns:1fr}.site-gallery-grid img{height:230px}}
+
+</style>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/supabase-config.js"></script>
-    <script src="js/restogab-data.js"></script>
-    <script src="js/menu.js" defer></script>
-    <script src="js/app.js" defer></script>
+    
+    
+    
+    
 </head>
 <body>
 
@@ -45,5 +281,531 @@
         <p>© 2026 Le Délice – Tous droits réservés.</p>
     </footer>
 
+<script>
+/* ===== js/supabase-config.js ===== */
+// Configuration publique Supabase de RestoGab.
+// La clé publishable/anon est destinée au navigateur. Ne jamais y placer service_role.
+window.RESTOGAB_SUPABASE_CONFIG = {
+  url: "https://thkriznjcpypbhypoeno.supabase.co",
+  publishableKey: "sb_publishable_EkzZ-t3r9BtNUYnHkHq-Mw__NxOvDaq"
+};
+
+// Domaines de la plateforme RestoGab elle-même (accueil). Tout AUTRE domaine qui pointe vers ce site
+// est cherché dans restaurant_domains : s'il correspond à un restaurant actif, le client arrive sur son espace.
+window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
+
+;
+/* ===== js/restogab-data.js ===== */
+/* RestoGab — accès Supabase partagé (clé publishable uniquement ; la sécurité repose sur les règles RLS). */
+(function(){
+  'use strict';
+  var cfg=window.RESTOGAB_SUPABASE_CONFIG,sdk=window.supabase;
+  if(!cfg||!sdk||!sdk.createClient){window.RGData=null;return;}
+  var client=sdk.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true}});
+  var UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  function publicUrl(path){if(!path)return '';if(/^(https?:|data:)/i.test(path))return path;return client.storage.from('restaurant-media').getPublicUrl(path).data.publicUrl;}
+  function toBlob(dataUrl){var p=dataUrl.split(','),mime=(p[0].match(/:(.*?);/)||[])[1]||'image/jpeg',b=atob(p[1]),n=b.length,u=new Uint8Array(n);while(n--)u[n]=b.charCodeAt(n);return new Blob([u],{type:mime});}
+  async function uploadImage(restaurantId,folder,dataUrl){
+    var path=restaurantId+'/'+folder+'/'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2))+'.jpg';
+    var r=await client.storage.from('restaurant-media').upload(path,toBlob(dataUrl),{contentType:'image/jpeg',upsert:false});
+    if(r.error)throw r.error;return path;
+  }
+  // Restaurateur connecté + son restaurant actif (sinon null)
+  async function ownerContext(){
+    var s=await client.auth.getSession();if(!s.data.session)return null;
+    var uid=s.data.session.user.id;
+    var m=await client.from('restaurant_members').select('restaurant_id,role').eq('user_id',uid);
+    if(m.error||!m.data||!m.data.length)return null;
+    var r=await client.from('restaurants').select('id,name,slug,owner_name,restaurant_type,contact_email,phone,city,address,description,status,logo_path,cover_image_path').in('id',m.data.map(function(x){return x.restaurant_id;})).limit(1);
+    if(r.error||!r.data||!r.data.length)return null;
+    return {user:s.data.session.user,restaurant:r.data[0],role:m.data[0].role};
+  }
+  function mapDish(d){return {id:d.id,nom:d.name,description:d.description||'',prix:d.price,image:publicUrl(d.image_path),imagePath:d.image_path||'',disponible:d.is_available};}
+  async function loadMenu(restaurantId){
+    var r=await client.from('restaurant_dishes').select('*').eq('restaurant_id',restaurantId).order('position').order('created_at');
+    if(r.error)throw r.error;return (r.data||[]).map(mapDish);
+  }
+  var KEYS=['about','gallery1','gallery2','gallery3'];
+  async function loadBranding(restaurant){
+    var b={};
+    if(restaurant.logo_path)b.logo=publicUrl(restaurant.logo_path);
+    if(restaurant.cover_image_path)b.cover=publicUrl(restaurant.cover_image_path);
+    var ph=await client.from('restaurant_photos').select('storage_path,alt_text').eq('restaurant_id',restaurant.id);
+    if(!ph.error)(ph.data||[]).forEach(function(x){if(KEYS.indexOf(x.alt_text)>=0)b[x.alt_text]=publicUrl(x.storage_path);});
+    return b;
+  }
+  async function loadPublic(slug){
+    var rs=await client.from('restaurants').select('id,name,slug,phone,description,logo_path,cover_image_path').eq('slug',slug).eq('status','active').maybeSingle();
+    if(rs.error||!rs.data)return null;
+    var res=await Promise.all([loadMenu(rs.data.id),loadBranding(rs.data)]);
+    return {restaurant:rs.data,menu:res[0],branding:res[1]};
+  }
+  // Synchronise la liste complète (insert / update / delete) et renvoie la liste normalisée
+  async function saveMenu(restaurantId,menu){
+    var existing=await client.from('restaurant_dishes').select('id').eq('restaurant_id',restaurantId);
+    if(existing.error)throw existing.error;
+    var keep={};
+    for(var i=0;i<menu.length;i++){
+      var d=menu[i],path=d.imagePath||'';
+      if(d.image&&/^data:image\//.test(d.image))path=await uploadImage(restaurantId,'dishes',d.image);
+      else if(d.image&&/^https?:\/\//i.test(d.image)&&d.image.indexOf('/storage/v1/object/public/restaurant-media/')===-1)path=d.image;
+      var row={restaurant_id:restaurantId,name:String(d.nom||'').trim().slice(0,100),description:d.description||null,price:Math.max(0,Math.round(Number(d.prix)||0)),image_path:path||null,is_available:d.disponible!==false,position:i};
+      if(UUID.test(d.id)){var u=await client.from('restaurant_dishes').update(row).eq('id',d.id);if(u.error)throw u.error;keep[d.id]=1;}
+      else{var n=await client.from('restaurant_dishes').insert(row).select('id').single();if(n.error)throw n.error;keep[n.data.id]=1;}
+    }
+    var del=(existing.data||[]).map(function(x){return x.id;}).filter(function(id){return !keep[id];});
+    if(del.length){var dr=await client.from('restaurant_dishes').delete().in('id',del);if(dr.error)throw dr.error;}
+    return loadMenu(restaurantId);
+  }
+  // fields = {logo,cover,about,gallery1..3} : data: = nouvelle image, https = inchangée, absent = retirée
+  async function saveBranding(ctx,fields){
+    var rid=ctx.restaurant.id,patch={},old=await client.from('restaurant_photos').select('id,storage_path,alt_text').eq('restaurant_id',rid),removed=[];
+    async function resolve(v,cur){if(!v)return null;if(/^data:image\//.test(v))return uploadImage(rid,'branding',v);return cur;}
+    patch.logo_path=await resolve(fields.logo,ctx.restaurant.logo_path||null);
+    patch.cover_image_path=await resolve(fields.cover,ctx.restaurant.cover_image_path||null);
+    if(patch.logo_path!==(ctx.restaurant.logo_path||null)&&ctx.restaurant.logo_path)removed.push(ctx.restaurant.logo_path);
+    if(patch.cover_image_path!==(ctx.restaurant.cover_image_path||null)&&ctx.restaurant.cover_image_path)removed.push(ctx.restaurant.cover_image_path);
+    var u=await client.from('restaurants').update(patch).eq('id',rid);if(u.error)throw u.error;
+    ctx.restaurant.logo_path=patch.logo_path;ctx.restaurant.cover_image_path=patch.cover_image_path;
+    for(var k=0;k<KEYS.length;k++){
+      var key=KEYS[k],v=fields[key],rows=(old.data||[]).filter(function(x){return x.alt_text===key;});
+      if(v&&/^data:image\//.test(v)){
+        var path=await uploadImage(rid,'branding',v);
+        var ins=await client.from('restaurant_photos').insert({restaurant_id:rid,storage_path:path,alt_text:key,position:k,uploaded_by:ctx.user.id});if(ins.error)throw ins.error;
+        rows.forEach(function(x){removed.push(x.storage_path);});
+        if(rows.length){var d1=await client.from('restaurant_photos').delete().in('id',rows.map(function(x){return x.id;}));if(d1.error)throw d1.error;}
+      }else if(!v&&rows.length){
+        var d2=await client.from('restaurant_photos').delete().in('id',rows.map(function(x){return x.id;}));if(d2.error)throw d2.error;
+        rows.forEach(function(x){removed.push(x.storage_path);});
+      }
+    }
+    if(removed.length)await client.storage.from('restaurant-media').remove(removed.filter(function(x){return !/^https?:/.test(x);}));
+  }
+  async function loadReservations(restaurantId){
+    var r=await client.from('restaurant_reservations').select('*').eq('restaurant_id',restaurantId).order('created_at',{ascending:true});
+    if(r.error)throw r.error;
+    return (r.data||[]).map(function(x){return {id:x.id,name:x.customer_name,phone:x.customer_phone,date:x.reservation_date,time:(x.reservation_time||'').slice(0,5),people:x.party_size,note:x.note,createdAt:x.created_at};});
+  }
+  async function createReservation(restaurantId,data){
+    var r=await client.from('restaurant_reservations').insert({restaurant_id:restaurantId,customer_name:data.name,customer_phone:data.phone,reservation_date:data.date,reservation_time:data.time,party_size:data.people,note:data.note||null});
+    if(r.error)throw r.error;
+  }
+  var ORDER_LABELS={pending:'Nouvelle',confirmed:'Confirmée',completed:'Terminée',cancelled:'Annulée'};
+  async function createOrder(restaurantId,dishId,qty){
+    var r=await client.rpc('create_order',{p_restaurant_id:restaurantId,p_dish_id:dishId,p_quantity:qty||1});
+    if(r.error)throw r.error;return r.data;
+  }
+  async function loadOrders(restaurantId){
+    var r=await client.from('restaurant_orders').select('*').eq('restaurant_id',restaurantId).order('created_at',{ascending:true});
+    if(r.error)throw r.error;
+    return (r.data||[]).map(function(x){return {id:x.id,dbId:x.id,ref:'#'+x.id.slice(0,8).toUpperCase(),item:x.item_name+(x.quantity>1?' ×'+x.quantity:''),price:x.unit_price*x.quantity,status:ORDER_LABELS[x.status]||x.status,rawStatus:x.status,commission:x.commission,createdAt:x.created_at};});
+  }
+  async function updateOrderStatus(id,status){
+    var r=await client.from('restaurant_orders').update({status:status}).eq('id',id);if(r.error)throw r.error;
+  }
+  async function loadDomains(restaurantId){
+    var r=await client.from('restaurant_domains').select('domain,verified_at').eq('restaurant_id',restaurantId).order('created_at');
+    if(r.error)throw r.error;return r.data||[];
+  }
+  window.RGData={loadDomains:loadDomains,client:client,createOrder:createOrder,loadOrders:loadOrders,updateOrderStatus:updateOrderStatus,ownerContext:ownerContext,loadMenu:loadMenu,saveMenu:saveMenu,loadPublic:loadPublic,loadBranding:loadBranding,loadReservations:loadReservations,saveBranding:saveBranding,createReservation:createReservation,publicUrl:publicUrl};
+})();
+
+;
+/* ===== js/menu.js ===== */
+/* ==========================================================
+   LE DÉLICE – Configuration et menu
+   Réglages du site (numéro WhatsApp, lien Google Sheets) et
+   menu de secours. Voir le README pour le mode d'emploi.
+   ========================================================== */
+
+var RESTAURANT = {
+    nom: "Le Délice",
+    // Slug du restaurant dans Supabase (ou ouvrir delice.html?r=slug-du-restaurant)
+    slug: "",
+    // Numéro WhatsApp au format international, sans « + » ni espaces
+    // À FAIRE : remplacer XXXXXXXX par le vrai numéro
+    whatsapp: "241XXXXXXXX",
+    // Lien « CSV » du tableau Google Sheets publié (voir README).
+    // Si ce champ est rempli, le menu vient du tableau ; si le tableau est
+    // injoignable, le site affiche le menu de secours ci-dessous.
+    feuilleCSV: "",
+
+    // Nombre maximum de personnes proposé dans le formulaire de réservation
+    maxPersonnes: 12
+};
+
+// Menu de secours (et menu utilisé tant que feuilleCSV est vide)
+var MENU = [
+    {
+        id: "plat-special",
+        nom: "Plat spécial",
+        description: "Une recette préparée avec soin.",
+        prix: 5000,
+        image: "plat1.jpg",
+        disponible: true
+    },
+    {
+        id: "plat-traditionnel",
+        nom: "Plat traditionnel",
+        description: "Une explosion de saveurs.",
+        prix: 4500,
+        image: "plat2.jpg",
+        disponible: true
+    },
+    {
+        id: "plat-gourmand",
+        nom: "Plat gourmand",
+        description: "Le plaisir dans chaque bouchée.",
+        prix: 6000,
+        image: "plat3.jpg",
+        disponible: true
+    }
+];
+
+;
+/* ===== js/app.js ===== */
+/* Le Délice – menu (Google Sheets ou menu.js), page détail d'un plat,
+   réservation et commande par WhatsApp */
+(function () {
+    "use strict";
+
+    /* ---------- Images personnalisées du restaurant ---------- */
+    var slugResto = new URLSearchParams(location.search).get("r") || (window.RESTAURANT && RESTAURANT.slug) || "";
+    var donneesPubliques = (window.RGData && slugResto) ? window.RGData.loadPublic(slugResto).catch(function(){ return null; }) : Promise.resolve(null);
+    var restoId = null;
+    donneesPubliques.then(function(d){ if (d) { restoId = d.restaurant.id; appliquerPersonnalisation(d.branding || {}); } });
+    function appliquerPersonnalisation(cfg){
+        var hero = document.querySelector(".hero");
+        var about = document.querySelector(".about");
+        var logo = document.querySelector(".site-header .logo");
+        function background(section, image, fallback){
+            if (!section) return;
+            var url = image || fallback;
+            section.style.backgroundImage = "linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)), url(\"" + url.replace(/\"/g,"\\\"") + "\")";
+        }
+        if (hero && cfg.cover) background(hero,cfg.cover,"assets/images/restaurant.jpg");
+        if (about && cfg.about) background(about,cfg.about,"assets/images/restaurant.jpg");
+        if (logo && cfg.logo) {
+            var img = document.createElement("img"); img.src=cfg.logo; img.alt="Logo du restaurant"; img.className="site-logo-image";
+            logo.textContent=""; logo.appendChild(img);
+        }
+        var gallery = document.getElementById("site-gallery");
+        var grid = document.getElementById("site-gallery-grid");
+        var photos = [cfg.gallery1,cfg.gallery2,cfg.gallery3].filter(Boolean);
+        if (gallery && grid && photos.length) {
+            photos.forEach(function(src,i){var image=document.createElement("img");image.src=src;image.alt="Photo du restaurant "+(i+1);image.loading="lazy";grid.appendChild(image);});
+            gallery.hidden=false;
+        }
+    }
+
+    var CLE_CACHE = "delice-menu-v1";
+
+    /* ---------- Utilitaires ---------- */
+
+    function prixFormate(prix) {
+        return prix.toLocaleString("fr-FR") + " FCFA";
+    }
+
+    function lienWhatsApp(message) {
+        var url = "https://wa.me/" + RESTAURANT.whatsapp;
+        return message ? url + "?text=" + encodeURIComponent(message) : url;
+    }
+    function enregistrerActivite(type, data) {
+        var key = "restogab-activity-v1", stored = {orders:[],reservations:[]};
+        try { stored = JSON.parse(localStorage.getItem(key) || "{}"); } catch(e) {}
+        if (!Array.isArray(stored.orders)) stored.orders=[];
+        if (!Array.isArray(stored.reservations)) stored.reservations=[];
+        data.id = type + "-" + Date.now() + "-" + Math.random().toString(36).slice(2,7);
+        data.createdAt = new Date().toISOString();
+        stored[type === "order" ? "orders" : "reservations"].push(data);
+        try { localStorage.setItem(key, JSON.stringify(stored)); } catch(e) {}
+    }
+
+    function el(tag, className, text) {
+        var n = document.createElement(tag);
+        if (className) n.className = className;
+        if (text) n.textContent = text;
+        return n;
+    }
+
+    function sansAccents(t) {
+        return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function slug(t) {
+        return sansAccents(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "plat";
+    }
+
+    /* ---------- Lecture du menu ---------- */
+
+    // Nom de fichier (assets/images), lien Google Drive ou adresse https
+    function urlImage(v) {
+        v = (v || "").trim();
+        if (!v) return "";
+        var drive = v.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
+        if (drive) return "https://drive.google.com/thumbnail?id=" + drive[1] + "&sz=w1000";
+        if (/^(https?:\/\/|data:image\/)/i.test(v)) return v;
+        return "assets/images/" + v;
+    }
+
+    // Lecteur CSV (guillemets, virgules et retours à la ligne dans les cellules)
+    function lireCSV(texte) {
+        var lignes = [], ligne = [], champ = "", guillemets = false, i, c;
+        texte = texte.replace(/^\uFEFF/, "");
+        for (i = 0; i < texte.length; i++) {
+            c = texte[i];
+            if (guillemets) {
+                if (c === '"') {
+                    if (texte[i + 1] === '"') { champ += '"'; i++; } else { guillemets = false; }
+                } else { champ += c; }
+            } else if (c === '"') {
+                guillemets = true;
+            } else if (c === ",") {
+                ligne.push(champ); champ = "";
+            } else if (c === "\n" || c === "\r") {
+                if (c === "\r" && texte[i + 1] === "\n") i++;
+                ligne.push(champ); champ = ""; lignes.push(ligne); ligne = [];
+            } else { champ += c; }
+        }
+        if (champ !== "" || ligne.length) { ligne.push(champ); lignes.push(ligne); }
+        return lignes;
+    }
+
+    function menuDepuisCSV(texte) {
+        var lignes = lireCSV(texte);
+        if (!lignes.length) return [];
+        var col = {};
+        lignes[0].forEach(function (titre, i) { col[sansAccents(titre).trim().toLowerCase()] = i; });
+        if (col.nom === undefined) return [];
+
+        var vus = {}, menu = [];
+        lignes.slice(1).forEach(function (l) {
+            var nom = (l[col.nom] || "").trim();
+            if (!nom) return;
+            var id = slug(nom);
+            if (vus[id]) { vus[id]++; id += "-" + vus[id]; } else { vus[id] = 1; }
+            var dispo = col.disponible === undefined ? "" : sansAccents(l[col.disponible] || "").trim().toLowerCase();
+            menu.push({
+                id: id,
+                nom: nom,
+                description: col.description === undefined ? "" : (l[col.description] || "").trim(),
+                prix: parseInt(String(l[col.prix] || "").replace(/\D/g, ""), 10) || 0,
+                image: col.image === undefined ? "" : urlImage(l[col.image]),
+                disponible: ["non", "false", "0", "faux", "indisponible", "x"].indexOf(dispo) === -1
+            });
+        });
+        return menu;
+    }
+
+    function menuDuFichier() {
+        return MENU.map(function (p) {
+            return {
+                id: p.id, nom: p.nom, description: p.description || "", prix: p.prix,
+                image: urlImage(p.image), disponible: p.disponible !== false
+            };
+        });
+    }
+
+    // Google Sheets si configuré, sinon (ou en cas de panne) dernier menu connu, sinon menu.js
+    function chargerMenu() {
+        if (window.RGData && slugResto) {
+            return donneesPubliques.then(function (d) {
+                if (d && d.menu.length) return d.menu;
+                return menuDuFichier();
+            });
+        }
+        var url = RESTAURANT.feuilleCSV;
+        if (!url) return Promise.resolve(menuDuFichier());
+
+        return fetch(url, { cache: "no-store" })
+            .then(function (r) { if (!r.ok) throw new Error("http"); return r.text(); })
+            .then(function (texte) {
+                var menu = menuDepuisCSV(texte);
+                if (!menu.length) throw new Error("vide");
+                try { localStorage.setItem(CLE_CACHE, JSON.stringify(menu)); } catch (e) { /* ignoré */ }
+                return menu;
+            })
+            .catch(function () {
+                try {
+                    var cache = JSON.parse(localStorage.getItem(CLE_CACHE));
+                    if (cache && cache.length) return cache;
+                } catch (e) { /* ignoré */ }
+                return menuDuFichier();
+            });
+    }
+
+    /* ---------- Affichage ---------- */
+
+    function photo(plat, classe) {
+        function vide() { return el("div", classe + " photo-vide"); }
+        if (!plat.image) return vide();
+        var img = el("img", classe);
+        img.src = plat.image;
+        img.alt = plat.nom;
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.onerror = function () { if (img.parentNode) img.parentNode.replaceChild(vide(), img); };
+        return img;
+    }
+
+    function vider(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+
+    function afficherMenu(grille, menu) {
+        vider(grille);
+        if (!menu.length) {
+            grille.appendChild(el("p", "menu-status", "Le menu sera bientôt disponible."));
+            return;
+        }
+        menu.forEach(function (plat) {
+            var carte = el(plat.disponible ? "a" : "div", "menu-card");
+            if (plat.disponible) {
+                carte.href = "plat.html?id=" + encodeURIComponent(plat.id) + (slugResto ? "&r=" + encodeURIComponent(slugResto) : "");
+                carte.setAttribute("aria-label", plat.nom + ", " + prixFormate(plat.prix) + " – voir le plat");
+            } else {
+                carte.classList.add("is-unavailable");
+            }
+
+            var contenu = el("div", "card-content");
+            contenu.appendChild(el("h3", "", plat.nom));
+            if (plat.description) contenu.appendChild(el("p", "", plat.description));
+            contenu.appendChild(el("p", "price", plat.disponible ? prixFormate(plat.prix) : "Indisponible"));
+            if (plat.disponible) contenu.appendChild(el("span", "card-more", "Voir le plat"));
+
+            carte.appendChild(photo(plat, "menu-photo"));
+            carte.appendChild(contenu);
+            grille.appendChild(carte);
+        });
+    }
+
+    function afficherPlat(zone, menu) {
+        vider(zone);
+        var id = new URLSearchParams(window.location.search).get("id");
+        var plat = menu.filter(function (p) { return p.id === id; })[0];
+
+        if (!plat || !plat.disponible) {
+            zone.appendChild(el("h1", "", "Plat introuvable"));
+            zone.appendChild(el("p", "", "Ce plat n'est plus au menu ou le lien est incorrect."));
+            var retour = el("a", "btn", "Voir le menu");
+            retour.href = "delice.html#menu";
+            zone.appendChild(retour);
+            return;
+        }
+
+        document.title = plat.nom + " – " + RESTAURANT.nom;
+
+        var infos = el("div", "dish-info");
+        infos.appendChild(el("h1", "", plat.nom));
+        if (plat.description) infos.appendChild(el("p", "dish-desc", plat.description));
+        infos.appendChild(el("p", "dish-price", prixFormate(plat.prix)));
+
+        var commander = el("a", "btn btn-order", "Commander");
+        commander.href = lienWhatsApp(
+            "Bonjour, je souhaite commander : " + plat.nom + " (" + prixFormate(plat.prix) + ")."
+        );
+        commander.target = "_blank";
+        commander.rel = "noopener";
+        commander.addEventListener("click", function(){
+            if (window.RGData && restoId && /^[0-9a-f-]{36}$/i.test(String(plat.id))) window.RGData.createOrder(restoId, plat.id, 1).catch(function(){});
+        });
+        infos.appendChild(commander);
+        infos.appendChild(el("p", "dish-note", "Votre commande s'ouvre dans WhatsApp, le restaurant la confirme avec vous."));
+
+        zone.appendChild(photo(plat, "dish-photo"));
+        zone.appendChild(infos);
+    }
+
+    /* ---------- Page d'accueil et page plat ---------- */
+
+    // Boutons « contact » généraux
+    document.querySelectorAll("[data-whatsapp]").forEach(function (a) {
+        a.href = lienWhatsApp("Bonjour, je souhaite réserver une table.");
+    });
+
+    var grille = document.getElementById("menu-container");
+    var zone = document.getElementById("plat-detail");
+
+    if (grille) { vider(grille); grille.appendChild(el("p", "menu-status", "Chargement du menu…")); }
+    if (zone) { vider(zone); zone.appendChild(el("p", "menu-status", "Chargement du plat…")); }
+
+    if (grille || zone) {
+        chargerMenu().then(function (menu) {
+            if (grille) afficherMenu(grille, menu);
+            if (zone) afficherPlat(zone, menu);
+        });
+    }
+
+    // ----- Réservation d'une table -----
+    var form = document.getElementById("reservation-form");
+    if (form) {
+        var champs = form.elements;
+        var statut = document.getElementById("form-status");
+
+        function message(texte, type) {
+            statut.textContent = texte;
+            statut.className = "form-status " + (type || "");
+        }
+
+        function iso(d) {
+            return d.getFullYear() + "-" +
+                String(d.getMonth() + 1).padStart(2, "0") + "-" +
+                String(d.getDate()).padStart(2, "0");
+        }
+
+        champs["date"].min = iso(new Date());
+
+        for (var n = 1; n <= (RESTAURANT.maxPersonnes || 12); n++) {
+            var o = el("option", "", n + (n === 1 ? " personne" : " personnes"));
+            o.value = n;
+            champs["personnes"].appendChild(o);
+        }
+        champs["personnes"].value = 2;
+
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            if (champs["date"].validity.rangeUnderflow) {
+                message("Choisissez la date d'aujourd'hui ou une date à venir.", "error");
+                champs["date"].focus();
+                return;
+            }
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                message("Merci de remplir tous les champs obligatoires.", "error");
+                return;
+            }
+
+            var p = champs["date"].value.split("-");
+            var jour = new Date(+p[0], +p[1] - 1, +p[2]);
+            var maintenant = new Date();
+            var h = champs["heure"].value.split(":");
+            var debut = new Date(+p[0], +p[1] - 1, +p[2], +h[0], +h[1]);
+            if (debut < maintenant) {
+                message("Cette date et cette heure sont déjà passées.", "error");
+                champs["date"].focus();
+                return;
+            }
+
+            var lignes = [
+                "Bonjour, je souhaite réserver une table :",
+                "- Nom : " + champs["nom"].value.trim(),
+                "- Téléphone : " + champs["telephone"].value.trim(),
+                "- Date : " + jour.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
+                "- Heure : " + champs["heure"].value,
+                "- Personnes : " + champs["personnes"].value
+            ];
+            if (champs["remarque"].value.trim()) lignes.push("- Remarque : " + champs["remarque"].value.trim());
+            enregistrerActivite("reservation", {name:champs["nom"].value.trim(), phone:champs["telephone"].value.trim(), date:champs["date"].value, time:champs["heure"].value, people:Number(champs["personnes"].value), note:champs["remarque"].value.trim()});
+            if (window.RGData && restoId) window.RGData.createReservation(restoId, {name:champs["nom"].value.trim(), phone:champs["telephone"].value.trim(), date:champs["date"].value, time:champs["heure"].value, people:Number(champs["personnes"].value), note:champs["remarque"].value.trim()}).catch(function(){});
+
+            message("Ouverture de WhatsApp…", "ok");
+            var url = lienWhatsApp(lignes.join("\n"));
+            // window.open(..., "noopener") renvoie toujours null : on coupe le lien à la main
+            var fenetre = window.open(url, "_blank");
+            if (fenetre) { fenetre.opener = null; } else { window.location.href = url; }
+        });
+    }
+})();
+
+</script>
 </body>
 </html>

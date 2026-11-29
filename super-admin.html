@@ -2,7 +2,17 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#153d2b">
-<title>Super Admin — RestoGab</title><link rel="stylesheet" href="css/super-admin.css">
+<title>Super Admin — RestoGab</title><style>
+:root{--green:#153d2b;--green2:#1e5b3d;--ink:#17251d;--muted:#78847c;--line:#e8ece8;--bg:#f6f8f6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;min-height:100vh}.sidebar{width:250px;background:#fff;border-right:1px solid var(--line);padding:27px 18px;display:flex;flex-direction:column;flex-shrink:0}.brand{display:flex;align-items:center;gap:11px;color:var(--green);text-decoration:none;font-size:21px;font-weight:800;line-height:1.05;margin:0 8px 46px}.brand-icon{width:39px;height:39px;border-radius:12px;background:var(--green);color:#fff;display:grid;place-items:center;font-family:Georgia,serif;font-size:24px}.brand-accent{color:#c28a47}.brand small{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#829087;font-weight:600;margin-top:5px}.side-label{font-size:10px;letter-spacing:.14em;color:#a0aaa3;font-weight:800;padding:0 12px;margin-bottom:12px}.side-link{height:47px;border-radius:10px;display:flex;align-items:center;gap:12px;padding:0 13px;text-decoration:none;color:#6c796f;font-size:14px;font-weight:600;margin:3px 0}.side-link.active{background:#edf5ef;color:var(--green)}.side-link b{margin-left:auto;background:#f3e7d4;color:#9b6b2d;border-radius:20px;font-size:11px;padding:3px 8px}.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding:18px 6px 0;display:flex;gap:10px;align-items:center;font-size:12px}.avatar{background:#e5efe7;color:var(--green);width:35px;height:35px;border-radius:50%;display:grid;place-items:center;font-weight:800}.sidebar-bottom strong,.sidebar-bottom small{display:block}.sidebar-bottom small{color:var(--muted);margin-top:4px}.main{max-width:1500px;width:calc(100% - 250px);padding:34px 42px 40px;margin:0 auto}.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}.breadcrumb{font-size:12px;color:#8a958d;margin:0 0 8px}.breadcrumb span{padding:0 7px;color:#b5beb7}.topbar h1{font-size:25px;margin:0;font-weight:750;letter-spacing:-.03em}.top-action,.refresh{border:1px solid #dfe6df;background:#fff;border-radius:9px;padding:11px 15px;color:var(--green);font-weight:700;text-decoration:none;font-size:12px}.welcome{background:var(--green);color:#fff;border-radius:17px;padding:27px 32px;display:flex;justify-content:space-between;align-items:center;overflow:hidden;position:relative;margin-bottom:22px}.eyebrow{font-size:10px;letter-spacing:.15em;font-weight:800;color:#b9d2c0}.eyebrow.dark{color:#8a9b8d}.welcome h2{font-size:28px;line-height:1.16;letter-spacing:-.04em;margin:12px 0}.welcome h2 em{font-family:Georgia,serif;color:#e6c28f;font-weight:500}.welcome p{font-size:13px;color:#c5d6ca;margin:0}.welcome-mark{width:150px;height:150px;border:1px solid #527460;border-radius:50%;display:grid;place-items:center;font-size:40px;font-weight:900;color:#527460;margin-right:15px;transform:rotate(-12deg)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:24px}.stat-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 19px;position:relative;min-width:0}.stat-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;font-size:18px;margin-bottom:14px}.green{background:#eaf4ec;color:#2e7447}.amber{background:#fbf1df;color:#b17a2f}.blue{background:#e9f1fa;color:#4779b3}.rose{background:#f8e9e9;color:#b55e5e}.stat-label{display:block;color:#77847a;font-size:12px;font-weight:600}.stat-card strong{display:block;font-size:30px;letter-spacing:-.04em;margin:7px 0 5px}.stat-card small{color:#a0aaa2;font-size:10px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden}.panel-heading{padding:24px 25px 19px;display:flex;justify-content:space-between;align-items:center}.panel-heading h2{font-size:21px;margin:8px 0 5px;letter-spacing:-.03em}.panel-heading p{font-size:12px;color:#87928a;margin:0}.refresh{cursor:pointer}.toolbar{display:flex;gap:12px;padding:0 25px 17px}.search{display:flex;align-items:center;gap:9px;border:1px solid #e4e9e4;border-radius:9px;padding:0 12px;flex:1;color:#9aa59d;font-size:20px}.search input{border:0;outline:0;width:100%;padding:11px 0;font:inherit;font-size:12px;color:var(--ink);background:transparent}.toolbar select{border:1px solid #e4e9e4;border-radius:9px;padding:0 13px;background:#fff;color:#59675d;font-size:12px;min-width:155px}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:750px}thead{background:#fafbfa}th{text-align:left;padding:13px 20px;color:#9aa49c;font-size:9px;letter-spacing:.1em;font-weight:800;border-top:1px solid #f0f2f0;border-bottom:1px solid #f0f2f0}td{padding:15px 20px;border-bottom:1px solid #f1f3f1;font-size:12px;color:#637066;vertical-align:middle}tbody tr:last-child td{border-bottom:0}.restaurant-cell{display:flex;align-items:center;gap:10px;min-width:180px}.rest-avatar{width:36px;height:36px;border-radius:10px;background:#edf4ee;color:var(--green);display:grid;place-items:center;font-weight:800;font-size:13px;flex-shrink:0}.restaurant-cell strong{display:block;color:#26362b;font-size:12px}.restaurant-cell small{display:block;color:#9aa49c;font-size:10px;margin-top:4px}.status-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}.status-pill:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}.status-pending{background:#fff5e5;color:#ae792d}.status-active{background:#eaf5ec;color:#37794b}.status-suspended{background:#f2eeee;color:#786d6d}.status-rejected{background:#fbeaea;color:#b35b5b}.actions{display:flex;gap:6px;white-space:nowrap}.action-btn{border:1px solid #e5eae5;background:#fff;color:#59675d;border-radius:7px;padding:7px 9px;font-size:10px;font-weight:700;cursor:pointer}.action-btn.approve{background:#edf5ef;border-color:#dceade;color:#28613a}.action-btn.reject{color:#a65b5b}.action-btn:focus-visible,.refresh:focus-visible{outline:2px solid #85b895;outline-offset:2px}.empty{text-align:center;padding:42px 15px;color:#9aa49c}.empty span{font-size:28px}.empty strong{display:block;color:#506056;margin-top:8px}.empty p{font-size:12px}.panel-foot{padding:14px 25px;border-top:1px solid #eff2ef;display:flex;justify-content:space-between;color:#9aa49c;font-size:10px}.prototype-note{display:flex;gap:12px;background:#fff9ed;border:1px solid #f0e2c8;border-radius:10px;padding:13px 16px;margin-top:18px;color:#9b793f;font-size:11px;line-height:1.5}.prototype-note strong{white-space:nowrap;color:#89652d}@media(max-width:1100px){.main{padding:27px 24px;width:calc(100% - 220px)}.sidebar{width:220px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.welcome-mark{width:110px;height:110px}}@media(max-width:760px){body{display:block}.sidebar{width:100%;height:auto;padding:15px 16px;border-right:0;border-bottom:1px solid var(--line);display:block}.brand{margin:0}.side-label,.side-link,.sidebar-bottom{display:none}.main{width:100%;padding:22px 14px}.topbar{align-items:flex-start;gap:12px}.topbar h1{font-size:22px}.top-action{font-size:10px;padding:10px}.welcome{padding:22px 20px}.welcome h2{font-size:24px}.welcome p{max-width:250px;line-height:1.5}.welcome-mark{width:68px;height:68px;font-size:22px;margin:0}.stats{gap:10px}.stat-card{padding:14px}.stat-card strong{font-size:26px}.panel-heading{padding:20px 16px}.toolbar{padding:0 16px 15px;flex-direction:column}.toolbar select{height:40px}.panel-foot{padding:13px 16px;gap:10px;flex-direction:column}.prototype-note{align-items:flex-start}.panel-heading .refresh{padding:9px 10px;font-size:10px}}
+
+/* Super Admin: compact dashboard focused on platform scale and subscription income */
+.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.revenue-card strong{font-size:clamp(20px,2.1vw,30px);overflow-wrap:anywhere}.actions .delete{border-color:#f0dede;color:#a84f4f;background:#fffafa}.actions .delete:hover{background:#fbeaea}@media(max-width:1100px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.revenue-card{grid-column:1/-1}.revenue-card strong{font-size:24px}}
+.premium-panel{margin-bottom:22px}.premium-settings{padding:0 25px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}.premium-toggle{display:flex;gap:11px;align-items:flex-start;flex:1;min-width:230px}.premium-toggle input{margin-top:3px;accent-color:var(--green);width:17px;height:17px}.premium-toggle strong,.premium-toggle small{display:block}.premium-toggle strong{font-size:13px;color:#26362b}.premium-toggle small{font-size:11px;color:#87928a;margin-top:5px;line-height:1.5}.price-field{display:flex;flex-direction:column;gap:7px;min-width:230px}.price-field span{font-size:11px;color:#6d796f;font-weight:700}.price-field input{border:1px solid #e4e9e4;border-radius:9px;padding:11px 12px;font:inherit;font-size:12px;width:100%;background:#fff;color:var(--ink)}.premium-help{width:100%;margin:0;color:#8a958d;font-size:11px;line-height:1.5}@media(max-width:760px){.premium-settings{padding:0 16px 20px;align-items:stretch;flex-direction:column}.price-field{min-width:0}.premium-settings .refresh{align-self:flex-start}}
+
+/* Hide auth/dashboard sections when controlled by the Supabase auth flow. */
+[hidden]{display:none!important;}
+
+</style>
 </head>
 <body>
 <aside class="sidebar"><a class="brand" href="index.html"><span class="brand-icon">R</span><span>Resto<span class="brand-accent">Gab</span><small>Super administration</small></span></a>
@@ -37,4 +47,151 @@
 <div class="panel-foot"><span id="result-count">0 restaurant</span><span>Les statistiques sont calculées à partir des données disponibles dans ce navigateur.</span></div></section>
 <section class="panel" id="domains"><div class="panel-heading"><div><span class="eyebrow dark">DOMAINES</span><h2>Noms de domaine des restaurants</h2><p>Après avoir acheté et pointé le domaine vers le site, cliquez sur « Activer » : les clients arrivent alors directement sur l’espace du restaurant.</p></div></div><div class="table-wrap"><table><thead><tr><th>DOMAINE</th><th>RESTAURANT</th><th>STATUT</th><th>ACTION</th></tr></thead><tbody id="domain-rows"></tbody></table></div><p class="empty-state" id="domains-empty" hidden>Aucun domaine réservé.</p></section>
 <div class="prototype-note"><strong>Mode prototype</strong><span>Données en direct depuis Supabase. La commission (300 FCFA) est comptée quand le restaurant confirme une commande ; les paiements ne sont pas encore automatisés.</span></div>
-</main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="js/supabase-config.js" defer></script><script src="js/super-admin.js" defer></script></body></html>
+</main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script>
+/* ===== js/supabase-config.js ===== */
+// Configuration publique Supabase de RestoGab.
+// La clé publishable/anon est destinée au navigateur. Ne jamais y placer service_role.
+window.RESTOGAB_SUPABASE_CONFIG = {
+  url: "https://thkriznjcpypbhypoeno.supabase.co",
+  publishableKey: "sb_publishable_EkzZ-t3r9BtNUYnHkHq-Mw__NxOvDaq"
+};
+
+// Domaines de la plateforme RestoGab elle-même (accueil). Tout AUTRE domaine qui pointe vers ce site
+// est cherché dans restaurant_domains : s'il correspond à un restaurant actif, le client arrive sur son espace.
+window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
+
+;
+/* ===== js/super-admin.js ===== */
+(function(){
+  'use strict';
+  var cfg=window.RESTOGAB_SUPABASE_CONFIG;
+  var sdk=window.supabase;
+  var authPanel=document.getElementById('auth-panel'),content=document.getElementById('admin-content');
+  var authForm=document.getElementById('auth-form'),authMessage=document.getElementById('auth-message');
+  var supa=null,currentUser=null,restaurants=[],settings={enabled:false,monthlyPrice:0},stats={orders:0,pending:0,commissions:0};
+  var rows=document.getElementById('restaurant-rows'),empty=document.getElementById('empty');
+  var search=document.getElementById('search'),filter=document.getElementById('status-filter');
+  var labels={pending:'En attente',active:'Actif',suspended:'Suspendu'};
+  var COMMISSION_PER_ORDER=300;
+  function say(t,ok){authMessage.textContent=t;authMessage.style.color=ok?'#176b3b':'#a52a2a';}
+  function safe(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function date(s){if(!s)return '—';var d=new Date(s);return isNaN(d)?'—':d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'});}
+  function money(n){return Number(n||0).toLocaleString('fr-FR',{maximumFractionDigits:0})+' FCFA';}
+  function setLoggedIn(user){currentUser=user;authPanel.hidden=true;content.hidden=false;document.getElementById('admin-email-label').textContent=user.email||'Super Admin';}
+  function setLoggedOut(){currentUser=null;content.hidden=true;authPanel.hidden=false;}
+  async function verifyAdmin(user){
+    var r=await supa.from('super_admins').select('user_id,email').eq('user_id',user.id).maybeSingle();
+    if(r.error)throw r.error;
+    return !!r.data;
+  }
+  async function loadRestaurants(){
+    var r=await supa.from('restaurants').select('id,name,slug,owner_name,restaurant_type,contact_email,phone,city,status,created_at,updated_at').order('created_at',{ascending:false});
+    if(r.error)throw r.error;restaurants=r.data||[];render();
+  }
+  async function loadStats(){
+    var r=await supa.rpc('platform_order_stats');if(r.error)throw r.error;stats=r.data||stats;render();
+  }
+  var domains=[];
+  async function loadDomains(){
+    var r=await supa.from('restaurant_domains').select('id,domain,verified_at,restaurants(name,slug,status)').order('created_at',{ascending:false});
+    if(r.error)throw r.error;domains=r.data||[];
+    var body=document.getElementById('domain-rows');
+    body.innerHTML=domains.map(function(d){var on=!!d.verified_at,rs=d.restaurants||{};
+      return '<tr><td><strong>www.'+safe(d.domain)+'</strong></td><td>'+safe(rs.name||'—')+'</td><td>'+(on?'Actif':'En attente')+'</td><td><button class="action-btn'+(on?'':' approve')+'" data-domain="'+safe(d.id)+'" data-on="'+(on?'0':'1')+'">'+(on?'Désactiver':'Activer')+'</button></td></tr>';}).join('');
+    document.getElementById('domains-empty').hidden=domains.length>0;
+  }
+  document.getElementById('domain-rows').addEventListener('click',async function(e){
+    var b=e.target.closest('button[data-domain]');if(!b)return;b.disabled=true;
+    var r=await supa.from('restaurant_domains').update({verified_at:b.dataset.on==='1'?new Date().toISOString():null}).eq('id',b.dataset.domain);
+    if(r.error){alert('Modification refusée : '+r.error.message);b.disabled=false;return;}
+    await loadDomains();
+  });
+  async function loadSettings(){
+    var r=await supa.from('platform_settings').select('value').eq('key','premium').maybeSingle();
+    if(r.error)throw r.error;
+    settings=Object.assign({enabled:false,monthlyPrice:0},r.data&&r.data.value||{});
+    document.getElementById('premium-enabled').checked=!!settings.enabled;
+    document.getElementById('premium-price').value=settings.monthlyPrice||'';
+    document.getElementById('premium-status').textContent=settings.enabled?'Paramètres Premium enregistrés dans Supabase.':'Mode gratuit enregistré dans Supabase.';
+  }
+  function render(){
+    var q=(search.value||'').trim().toLowerCase(),st=filter.value;
+    document.getElementById('stat-total').textContent=restaurants.length;
+    document.getElementById('stat-orders').textContent=stats.orders;
+    document.getElementById('stat-revenue').textContent=money(stats.commissions);
+    document.getElementById('revenue-caption').textContent='Commissions : '+money(stats.commissions)+' · '+stats.pending+' commande(s) en attente de confirmation · abonnements non suivis';
+    var visible=restaurants.filter(function(x){var hay=[x.name,x.owner_name,x.city,x.contact_email,x.phone].join(' ').toLowerCase();return (!q||hay.indexOf(q)!==-1)&&(st==='all'||x.status===st);});
+    rows.innerHTML=visible.map(function(x){
+      var status=x.status||'pending',actions='';
+      if(status==='pending')actions='<button class="action-btn approve" data-action="active" data-id="'+safe(x.id)+'">Activer</button><button class="action-btn reject" data-action="suspended" data-id="'+safe(x.id)+'">Refuser / suspendre</button>';
+      else if(status==='active')actions='<button class="action-btn" data-action="suspended" data-id="'+safe(x.id)+'">Suspendre</button>';
+      else actions='<button class="action-btn approve" data-action="active" data-id="'+safe(x.id)+'">Réactiver</button>';
+      var initial=(x.name||'R').trim().charAt(0).toUpperCase();
+      return '<tr><td><div class="restaurant-cell"><span class="rest-avatar">'+safe(initial)+'</span><div><strong>'+safe(x.name||'Restaurant sans nom')+'</strong><small>'+safe(x.restaurant_type||'Établissement')+'</small></div></div></td><td>'+safe(x.owner_name||'—')+'<br><small>'+safe(x.contact_email||'')+' '+safe(x.phone||'')+'</small></td><td>'+safe(x.city||'—')+'</td><td>'+date(x.created_at)+'</td><td><span class="status-pill status-'+safe(status)+'">'+safe(labels[status]||status)+'</span></td><td><div class="actions">'+actions+'</div></td></tr>';
+    }).join('');
+    empty.hidden=visible.length>0;document.getElementById('result-count').textContent=visible.length+' restaurant'+(visible.length>1?'s':'');
+  }
+  async function refresh(){try{await Promise.all([loadRestaurants(),loadSettings(),loadStats(),loadDomains()]);}catch(e){alert('Impossible de charger les données Supabase : '+(e.message||e));}}
+  if(!cfg||!sdk||!sdk.createClient){say('Configuration Supabase manquante ou SDK non chargé.',false);return;}
+  supa=sdk.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  authForm.addEventListener('submit',async function(e){
+    e.preventDefault();var email=document.getElementById('auth-email').value.trim().toLowerCase(),password=document.getElementById('auth-password').value;
+    document.getElementById('login-btn').disabled=true;
+    try{
+      var r=await supa.auth.signInWithPassword({email:email,password:password});if(r.error)throw r.error;
+      var ok=await verifyAdmin(r.data.user);if(!ok){await supa.auth.signOut();throw new Error('Compte connecté mais non autorisé Super Admin.');}
+      say('Connexion réussie.',true);setLoggedIn(r.data.user);await refresh();
+    }catch(err){say(friendly(err),false);}finally{document.getElementById('login-btn').disabled=false;}
+  });
+  document.getElementById('forgot-btn').addEventListener('click',async function(){
+    var email=document.getElementById('auth-email').value.trim().toLowerCase();
+    if(!email){say('Saisissez d’abord votre email, puis cliquez sur « Mot de passe oublié ».',false);return;}
+    var r=await supa.auth.resetPasswordForEmail(email,{redirectTo:new URL('reinitialiser-mot-de-passe.html',location.href).href});
+    if(r.error){say(r.error.message,false);return;}
+    say('Si un compte existe pour cet email, un lien de réinitialisation vient d’être envoyé.',true);
+  });
+  function friendly(err){var m=(err&&err.message)||String(err);return /invalid login/i.test(m)?'Email ou mot de passe incorrect. Si cet email a déjà un compte, utilisez « Mot de passe oublié ? » ou créez le Super Admin avec un autre email.':m;}
+  document.getElementById('signup-btn').addEventListener('click',async function(){
+    var email=document.getElementById('auth-email').value.trim().toLowerCase(),password=document.getElementById('auth-password').value,code=document.getElementById('auth-code').value.trim();
+    if(!email||password.length<8){say('Saisissez un email et un mot de passe d’au moins 8 caractères.',false);return;}
+    if(!code){say('Saisissez le code d’installation pour créer le compte Super Admin.',false);return;}
+    var btn=document.getElementById('signup-btn');btn.disabled=true;
+    try{
+      var r=await supa.auth.signUp({email:email,password:password,options:{data:{setup_code:code}}});
+      if(r.error&&!/already registered/i.test(r.error.message))throw r.error;
+      var s=await supa.auth.signInWithPassword({email:email,password:password});if(s.error)throw s.error;
+      var ok=await verifyAdmin(s.data.user);
+      if(!ok){var c=await supa.rpc('claim_super_admin',{p_code:code});if(c.error)throw c.error;ok=!!c.data;}
+      if(!ok){await supa.auth.signOut();throw new Error('Compte créé, mais le code d’installation est invalide ou déjà utilisé : aucun droit Super Admin accordé.');}
+      say('Compte Super Admin créé. Ouverture de votre espace…',true);setLoggedIn(s.data.user);await refresh();
+    }catch(err){say(friendly(err),false);}finally{btn.disabled=false;}
+  });
+  document.getElementById('logout-btn').addEventListener('click',async function(){await supa.auth.signOut();setLoggedOut();});
+  rows.addEventListener('click',async function(e){
+    var b=e.target.closest('button[data-action]');if(!b)return;
+    var item=restaurants.find(function(x){return x.id===b.dataset.id;});if(!item)return;
+    var action=b.dataset.action;if(!confirm((action==='active'?'Activer ':'Suspendre ')+item.name+' ?'))return;
+    b.disabled=true;
+    try{var r=await supa.from('restaurants').update({status:action,updated_at:new Date().toISOString()}).eq('id',item.id);if(r.error)throw r.error;await loadRestaurants();}
+    catch(err){alert('Modification refusée : '+(err.message||err));b.disabled=false;}
+  });
+  search.addEventListener('input',render);filter.addEventListener('change',render);
+  document.getElementById('refresh').addEventListener('click',refresh);
+  document.getElementById('save-premium').addEventListener('click',async function(){
+    var price=Math.max(0,Number(document.getElementById('premium-price').value)||0),enabled=document.getElementById('premium-enabled').checked;
+    if(enabled&&price<=0){alert('Définis un prix mensuel supérieur à 0 FCFA avant d’activer Premium.');return;}
+    var value={enabled:enabled,monthlyPrice:price,updatedAt:new Date().toISOString()};
+    var r=await supa.from('platform_settings').upsert({key:'premium',value:value,updated_at:new Date().toISOString(),updated_by:currentUser.id},{onConflict:'key'});
+    if(r.error){alert('Enregistrement impossible : '+r.error.message);return;}settings=value;await loadSettings();
+  });
+  document.querySelectorAll('[data-filter-link]').forEach(function(a){a.addEventListener('click',function(){filter.value=a.dataset.filterLink;render();});});
+  supa.auth.getSession().then(async function(r){
+    if(r.error||!r.data.session)return;
+    try{var ok=await verifyAdmin(r.data.session.user);if(!ok){await supa.auth.signOut();setLoggedOut();return;}setLoggedIn(r.data.session.user);await refresh();}
+    catch(e){setLoggedOut();say(e.message||String(e),false);}
+  });
+  supa.auth.onAuthStateChange(function(event,session){if(event==='SIGNED_OUT'||!session)setLoggedOut();});
+})();
+
+</script>
+</body></html>
