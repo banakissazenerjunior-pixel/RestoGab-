@@ -389,7 +389,7 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
     var r=await client.from('restaurant_reservations').insert({restaurant_id:restaurantId,customer_name:data.name,customer_phone:data.phone,reservation_date:data.date,reservation_time:data.time,party_size:data.people,note:data.note||null});
     if(r.error)throw r.error;
   }
-  var ORDER_LABELS={pending:'Nouvelle',confirmed:'Confirmée',completed:'Terminée',cancelled:'Annulée'};
+  var ORDER_LABELS={awaiting_payment:'En attente de paiement',pending:'Nouvelle',confirmed:'Confirmée',completed:'Terminée',cancelled:'Annulée'};
   async function createOrder(restaurantId,dishId,qty){
     var r=await client.rpc('create_order',{p_restaurant_id:restaurantId,p_dish_id:dishId,p_quantity:qty||1});
     if(r.error)throw r.error;return r.data;
@@ -408,7 +408,8 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
   }
   async function cancelOrder(id){var r=await client.rpc('cancel_order',{p_order_id:id});if(r.error)throw r.error;return r.data;}
   async function getOrderStatus(id){var r=await client.rpc('get_order_status',{p_order_id:id});if(r.error)throw r.error;return r.data;}
-  window.RGData={cancelOrder:cancelOrder,getOrderStatus:getOrderStatus,loadDomains:loadDomains,client:client,createOrder:createOrder,loadOrders:loadOrders,updateOrderStatus:updateOrderStatus,ownerContext:ownerContext,loadMenu:loadMenu,saveMenu:saveMenu,loadPublic:loadPublic,loadBranding:loadBranding,loadReservations:loadReservations,saveBranding:saveBranding,createReservation:createReservation,publicUrl:publicUrl};
+  async function getPaymentInfo(){var r=await client.rpc('get_payment_info');if(r.error)throw r.error;return r.data||{};}
+  window.RGData={getPaymentInfo:getPaymentInfo,cancelOrder:cancelOrder,getOrderStatus:getOrderStatus,loadDomains:loadDomains,client:client,createOrder:createOrder,loadOrders:loadOrders,updateOrderStatus:updateOrderStatus,ownerContext:ownerContext,loadMenu:loadMenu,saveMenu:saveMenu,loadPublic:loadPublic,loadBranding:loadBranding,loadReservations:loadReservations,saveBranding:saveBranding,createReservation:createReservation,publicUrl:publicUrl};
 })();
 
 ;
@@ -664,49 +665,86 @@ var MENU = [];
     }
 
 
-    /* ---------- Mes commandes (le client peut annuler tant que le restaurant n'a pas confirmé) ---------- */
+    /* ---------- Mes commandes : frais de service payés à l'avance, annulation, suivi ---------- */
     var CLE_CMD = "restogab-mes-commandes-v1";
-    var LIBELLES_CMD = { pending: "En attente de confirmation", confirmed: "Confirmée par le restaurant", completed: "Terminée", cancelled: "Annulée" };
+    var infosPaiement = null;
+    var timerCommandes = null;
     function lireCommandes() {
         try { return JSON.parse(localStorage.getItem(CLE_CMD) || "[]").filter(function (c) { return c && c.id && c.slug === slugResto; }); } catch (e) { return []; }
     }
     function memoriserCommande(c) {
-        try { var all = JSON.parse(localStorage.getItem(CLE_CMD) || "[]"); all.unshift({ id: c.id, plat: c.plat, slug: c.slug }); localStorage.setItem(CLE_CMD, JSON.stringify(all.slice(0, 10))); } catch (e) { /* ignoré */ }
+        try { var all = JSON.parse(localStorage.getItem(CLE_CMD) || "[]"); all.unshift({ id: c.id, plat: c.plat, slug: c.slug, ref: c.ref }); localStorage.setItem(CLE_CMD, JSON.stringify(all.slice(0, 10))); } catch (e) { /* ignoré */ }
+    }
+    function chargerInfosPaiement() {
+        if (infosPaiement || !window.RGData) return Promise.resolve(infosPaiement || {});
+        return window.RGData.getPaymentInfo().then(function (i) { infosPaiement = i || {}; return infosPaiement; }).catch(function () { return {}; });
+    }
+    function bouton(texte, action) {
+        var b = el("button", "btn", texte); b.type = "button"; b.style.cssText = "padding:6px 14px;margin:6px 8px 0 0;"; b.addEventListener("click", action); return b;
+    }
+    function annulerCommande(c, s, row) {
+        var avertissement = s.fee_status === "paid"
+            ? "Vos frais de service de " + (infosPaiement.fee || 300) + " FCFA ne sont PAS remboursables en cas d'annulation. Annuler quand même la commande ?"
+            : "Annuler cette commande ?";
+        if (!window.confirm(avertissement)) return;
+        window.RGData.cancelOrder(c.id).then(function (res) {
+            if (res === "locked") window.alert("Cette commande est déjà confirmée par le restaurant. Contactez-le directement sur WhatsApp pour la modifier.");
+            else if (res === "cancelled_fee_kept") window.alert("Votre commande est annulée. Les frais de service restent acquis à RestoGab, sauf cas particulier (contactez-nous avec la référence).");
+            else window.alert("Votre commande est annulée. Aucun paiement n'est dû.");
+            afficherMesCommandes();
+        }).catch(function () { window.alert("Annulation impossible pour le moment. Réessayez."); });
     }
     function afficherMesCommandes() {
         var main = document.querySelector("main");
         if (!main || !window.RGData) return;
-        var ancien = document.getElementById("mes-commandes"); if (ancien) ancien.remove();
+        clearTimeout(timerCommandes);
         var cmds = lireCommandes().slice(0, 5);
-        if (!cmds.length) return;
-        var box = el("section", "", ""); box.id = "mes-commandes";
-        box.style.cssText = "max-width:720px;margin:24px auto;padding:16px 20px;border:1px solid #ddd;border-radius:12px;background:#fff;";
-        box.appendChild(el("h2", "", "Mes commandes"));
-        cmds.forEach(function (c) {
-            var ref = "#" + String(c.id).slice(0, 8).toUpperCase();
-            var row = el("div", "", ""); row.style.cssText = "display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 0;border-top:1px solid #eee;";
-            var info = el("span", "", c.plat + " · " + ref + " · chargement…"); row.appendChild(info); box.appendChild(row);
-            window.RGData.getOrderStatus(c.id).then(function (s) {
-                if (!s) { info.textContent = c.plat + " · " + ref + " · introuvable"; return; }
-                info.textContent = c.plat + " · " + ref + " · " + (LIBELLES_CMD[s.status] || s.status);
-                if (s.status === "pending") {
-                    var b = el("button", "btn", "Annuler ma commande"); b.type = "button"; b.style.cssText = "padding:6px 14px;";
-                    b.addEventListener("click", function () {
-                        if (!window.confirm("Annuler cette commande ?")) return;
-                        b.disabled = true;
-                        window.RGData.cancelOrder(c.id).then(function (res) {
-                            if (res === "locked") window.alert("Cette commande est déjà confirmée par le restaurant. Contactez-le directement sur WhatsApp pour la modifier.");
-                            else window.alert("Votre commande est annulée. Si vous avez déjà écrit au restaurant sur WhatsApp, prévenez-le.");
-                            afficherMesCommandes();
-                        }).catch(function () { window.alert("Annulation impossible pour le moment. Réessayez."); b.disabled = false; });
-                    });
-                    row.appendChild(b);
+        var ancien = document.getElementById("mes-commandes");
+        if (!cmds.length) { if (ancien) ancien.remove(); return; }
+        chargerInfosPaiement().then(function () {
+            return Promise.all(cmds.map(function (c) { return window.RGData.getOrderStatus(c.id).catch(function () { return null; }); }));
+        }).then(function (statuts) {
+            var box = el("section", "", ""); box.id = "mes-commandes";
+            box.style.cssText = "max-width:720px;margin:24px auto;padding:16px 20px;border:1px solid #ddd;border-radius:12px;background:#fff;";
+            box.appendChild(el("h2", "", "Mes commandes"));
+            var actif = false, fee = infosPaiement.fee || 300;
+            cmds.forEach(function (c, i) {
+                var s = statuts[i], ref = (s && s.reference) || c.ref || ("#" + String(c.id).slice(0, 8).toUpperCase());
+                var row = el("div", "", ""); row.style.cssText = "padding:10px 0;border-top:1px solid #eee;";
+                var titre = el("strong", "", c.plat + " · " + ref); row.appendChild(titre);
+                if (!s) { row.appendChild(el("p", "", "Commande introuvable.")); box.appendChild(row); return; }
+                var msg = el("p", "", ""); msg.style.margin = "6px 0 0"; row.appendChild(msg);
+                var wa = function () {
+                    var a = el("a", "btn", "Écrire au restaurant sur WhatsApp"); a.style.cssText = "padding:6px 14px;margin:6px 8px 0 0;display:inline-block;";
+                    a.href = lienWhatsApp("Bonjour, j'ai commandé « " + c.plat + " » sur RestoGab (référence " + ref + ")."); a.target = "_blank"; a.rel = "noopener"; return a;
+                };
+                if (s.status === "awaiting_payment") {
+                    actif = true;
+                    msg.textContent = "⏳ Paiement des frais de service en attente : " + fee + " FCFA. Votre commande est transmise au restaurant dès que le paiement est reçu.";
+                    var pay = el("p", "", ""); pay.style.cssText = "margin:6px 0 0;padding:10px;background:#fff7e6;border-radius:8px;";
+                    var lignes = [];
+                    if (infosPaiement.airtel) lignes.push("Airtel Money : " + infosPaiement.airtel);
+                    if (infosPaiement.moov) lignes.push("Moov Money : " + infosPaiement.moov);
+                    pay.textContent = (lignes.length ? lignes.join("  |  ") + "  —  " : "Numéros de paiement bientôt disponibles. ") + "Indiquez la référence " + ref + " dans votre transfert. Frais non remboursables si vous annulez après paiement.";
+                    row.appendChild(pay);
+                    row.appendChild(bouton("Annuler ma commande", function () { annulerCommande(c, s, row); }));
+                } else if (s.status === "pending") {
+                    actif = true;
+                    msg.textContent = "✅ Frais reçus : commande transmise au restaurant, en attente de sa confirmation.";
+                    row.appendChild(wa()); row.appendChild(bouton("Annuler ma commande", function () { annulerCommande(c, s, row); }));
                 } else if (s.status === "confirmed") {
-                    row.appendChild(el("small", "", "Pour la modifier, contactez le restaurant sur WhatsApp."));
+                    actif = true; msg.textContent = "✅ Commande confirmée par le restaurant."; row.appendChild(wa());
+                } else if (s.status === "completed") {
+                    msg.textContent = "Commande terminée.";
+                } else {
+                    msg.textContent = s.fee_status === "refunded" ? "Commande annulée — frais de service remboursés." : s.fee_status === "paid" ? "Commande annulée — frais de service conservés par RestoGab." : "Commande annulée.";
                 }
-            }).catch(function () { info.textContent = c.plat + " · " + ref; });
+                box.appendChild(row);
+            });
+            var vieux = document.getElementById("mes-commandes"); if (vieux) vieux.remove();
+            main.appendChild(box);
+            if (actif) timerCommandes = setTimeout(afficherMesCommandes, 15000);
         });
-        main.appendChild(box);
     }
 
     function afficherPlat(zone, menu) {
@@ -731,16 +769,20 @@ var MENU = [];
         infos.appendChild(el("p", "dish-price", prixFormate(plat.prix)));
 
         var commander = el("a", "btn btn-order", "Commander");
-        commander.href = lienWhatsApp(
-            "Bonjour, je souhaite commander : " + plat.nom + " (" + prixFormate(plat.prix) + ")."
-        );
-        commander.target = "_blank";
-        commander.rel = "noopener";
-        commander.addEventListener("click", function(){
-            if (window.RGData && restoId && /^[0-9a-f-]{36}$/i.test(String(plat.id))) window.RGData.createOrder(restoId, plat.id, 1).then(function(id){ memoriserCommande({ id: id, plat: plat.nom, slug: slugResto }); afficherMesCommandes(); }).catch(function(){});
+        commander.href = "#mes-commandes";
+        commander.addEventListener("click", function (e) {
+            e.preventDefault();
+            if (!(window.RGData && restoId && /^[0-9a-f-]{36}$/i.test(String(plat.id)))) { window.alert("Commande indisponible pour le moment."); return; }
+            commander.style.pointerEvents = "none";
+            window.RGData.createOrder(restoId, plat.id, 1).then(function (o) {
+                memoriserCommande({ id: o.id, plat: plat.nom, slug: slugResto, ref: o.reference });
+                afficherMesCommandes();
+                setTimeout(function () { var box = document.getElementById("mes-commandes"); if (box) box.scrollIntoView({ behavior: "smooth", block: "center" }); }, 600);
+            }).catch(function () { window.alert("Commande impossible pour le moment. Réessayez."); })
+              .then(function () { commander.style.pointerEvents = ""; });
         });
         infos.appendChild(commander);
-        infos.appendChild(el("p", "dish-note", "Votre commande s'ouvre dans WhatsApp, le restaurant la confirme avec vous."));
+        infos.appendChild(el("p", "dish-note", "Après le paiement de 300 FCFA de frais de service (non remboursables si vous annulez), votre commande est transmise au restaurant."));
 
         zone.appendChild(photo(plat, "dish-photo"));
         zone.appendChild(infos);

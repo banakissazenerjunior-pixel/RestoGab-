@@ -36,8 +36,9 @@ Les migrations `rest/supabase/SCHEMA_ALREADY_APPLIED.sql` ont déjà été appli
 - Sécurité : un restaurateur ne peut pas modifier `status` ni `created_by` (trigger), chaque restaurant ne voit que ses données, le Super Admin gère tout.
 - Personnalisation (logo, couverture, présentation, 3 photos de galerie) : stockée dans Supabase (Storage + `restaurant_photos`) et appliquée sur le site public.
 - Réservations : enregistrées dans `restaurant_reservations` à l'envoi du formulaire (en plus de WhatsApp) et affichées dans l'admin (actualisation toutes les 30 s).
-- Commandes : le bouton « Commander » du site public crée une commande en base (prix lu côté base, non falsifiable). Le restaurant change son statut dans l'admin ; à « Confirmée » ou « Terminée », la base calcule la commission (300 FCFA, modifiable via `platform_settings` clé `commission`, `{"perOrder": 300}`). Le Super Admin voit le total.
-- Limite : le client n'a pas de compte, la commande reste confirmée avec le restaurant par WhatsApp, et la commission dépend de la confirmation honnête du restaurant. Paiement des commissions non automatisé.
+- Commandes et frais de service (300 FCFA, payés à l'avance) : le client clique sur « Commander », reçoit une référence `RG-XXXXXX` et paie les frais par Airtel/Moov Money. Le Super Admin clique sur « Frais reçus » : la commande est alors transmise au restaurant (qui ne la voit pas avant). Les frais restent acquis si le client annule ; remboursement possible uniquement avec un motif parmi : refus du restaurant, pas de réponse sous 15 min, erreur technique, double paiement, fraude/abus.
+- Numéros de paiement : à saisir dans le panneau « Frais de service » du Super Admin (stockés dans `platform_settings`, clé `payment`). Montant des frais : clé `commission`, `{"perOrder": 300}`.
+- Limite : le paiement est confirmé manuellement ; un service de paiement mobile (API) permettrait de l'automatiser.
 
 ## Domaines automatiques par restaurant
 - À l'inscription, le domaine est proposé automatiquement (`www.nom-du-restaurant.ga` ou `.com`, au choix), la disponibilité est vérifiée en direct et le nom est réservé dans `restaurant_domains` (sans « www. », qui est un alias).

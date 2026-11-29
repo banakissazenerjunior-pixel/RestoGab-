@@ -33,3 +33,8 @@
 ## Annulation par le client (ajout)
 - `cancel_order` : possible uniquement tant que la commande est « en attente » ; elle est définitive (le restaurant ne peut pas la réactiver pour toucher la commission).
 - Le client identifie sa commande par son identifiant aléatoire, mémorisé dans son navigateur ; aucune donnée personnelle n'est exposée.
+
+## Frais de service payés à l'avance (ajout)
+- Le restaurant ne voit ni ne peut confirmer une commande tant que les frais ne sont pas reçus (RLS + trigger).
+- Seul le Super Admin peut marquer les frais reçus ou rembourser (fonctions vérifiant le rôle) ; remboursement avec motif obligatoire contrôlé en base.
+- Le restaurateur ne peut modifier ni le statut des frais ni la commission.

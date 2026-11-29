@@ -328,7 +328,7 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
     var r=await client.from('restaurant_reservations').insert({restaurant_id:restaurantId,customer_name:data.name,customer_phone:data.phone,reservation_date:data.date,reservation_time:data.time,party_size:data.people,note:data.note||null});
     if(r.error)throw r.error;
   }
-  var ORDER_LABELS={pending:'Nouvelle',confirmed:'Confirmée',completed:'Terminée',cancelled:'Annulée'};
+  var ORDER_LABELS={awaiting_payment:'En attente de paiement',pending:'Nouvelle',confirmed:'Confirmée',completed:'Terminée',cancelled:'Annulée'};
   async function createOrder(restaurantId,dishId,qty){
     var r=await client.rpc('create_order',{p_restaurant_id:restaurantId,p_dish_id:dishId,p_quantity:qty||1});
     if(r.error)throw r.error;return r.data;
@@ -347,7 +347,8 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
   }
   async function cancelOrder(id){var r=await client.rpc('cancel_order',{p_order_id:id});if(r.error)throw r.error;return r.data;}
   async function getOrderStatus(id){var r=await client.rpc('get_order_status',{p_order_id:id});if(r.error)throw r.error;return r.data;}
-  window.RGData={cancelOrder:cancelOrder,getOrderStatus:getOrderStatus,loadDomains:loadDomains,client:client,createOrder:createOrder,loadOrders:loadOrders,updateOrderStatus:updateOrderStatus,ownerContext:ownerContext,loadMenu:loadMenu,saveMenu:saveMenu,loadPublic:loadPublic,loadBranding:loadBranding,loadReservations:loadReservations,saveBranding:saveBranding,createReservation:createReservation,publicUrl:publicUrl};
+  async function getPaymentInfo(){var r=await client.rpc('get_payment_info');if(r.error)throw r.error;return r.data||{};}
+  window.RGData={getPaymentInfo:getPaymentInfo,cancelOrder:cancelOrder,getOrderStatus:getOrderStatus,loadDomains:loadDomains,client:client,createOrder:createOrder,loadOrders:loadOrders,updateOrderStatus:updateOrderStatus,ownerContext:ownerContext,loadMenu:loadMenu,saveMenu:saveMenu,loadPublic:loadPublic,loadBranding:loadBranding,loadReservations:loadReservations,saveBranding:saveBranding,createReservation:createReservation,publicUrl:publicUrl};
 })();
 
 ;

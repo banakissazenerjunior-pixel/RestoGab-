@@ -46,6 +46,9 @@
 <div class="toolbar"><label class="search">⌕ <input id="search" type="search" placeholder="Rechercher un restaurant, une ville…"></label><select id="status-filter" aria-label="Filtrer par statut"><option value="all">Tous les statuts</option><option value="pending">En attente</option><option value="active">Actif</option><option value="suspended">Suspendu</option><option value="rejected">Refusé</option></select></div>
 <div class="table-wrap"><table><thead><tr><th>RESTAURANT</th><th>RESPONSABLE</th><th>VILLE</th><th>INSCRIPTION</th><th>STATUT</th><th>ACTIONS</th></tr></thead><tbody id="restaurant-rows"></tbody></table><div class="empty" id="empty" hidden><span>♧</span><strong>Aucun restaurant trouvé</strong><p>Les restaurants créés apparaîtront ici.</p></div></div>
 <div class="panel-foot"><span id="result-count">0 restaurant</span><span>Les statistiques sont calculées à partir des données disponibles dans ce navigateur.</span></div></section>
+<section class="panel" id="payments"><div class="panel-heading"><div><span class="eyebrow dark">FRAIS DE SERVICE</span><h2>Paiements des frais et remboursements</h2><p>Le client paie les frais avec la référence de commande. Cliquez sur « Frais reçus » : la commande est alors transmise au restaurant. Un remboursement exige un motif.</p></div></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:0 0 14px;"><label>Numéro Airtel Money<input id="pay-airtel" type="text" inputmode="tel" placeholder="07 XX XX XX" style="display:block;padding:10px;border:1px solid #ddd;border-radius:8px;"></label><label>Numéro Moov Money<input id="pay-moov" type="text" inputmode="tel" placeholder="06 XX XX XX" style="display:block;padding:10px;border:1px solid #ddd;border-radius:8px;"></label><button class="refresh" type="button" id="pay-save">Enregistrer les numéros</button><span id="pay-msg"></span></div>
+<div class="table-wrap"><table><thead><tr><th>RÉFÉRENCE</th><th>RESTAURANT / PLAT</th><th>DATE</th><th>FRAIS</th><th>ACTION</th></tr></thead><tbody id="payment-rows"></tbody></table></div><p class="empty-state" id="payments-empty" hidden>Aucune commande pour le moment.</p></section>
 <section class="panel" id="domains"><div class="panel-heading"><div><span class="eyebrow dark">DOMAINES</span><h2>Noms de domaine des restaurants</h2><p>Après avoir acheté et pointé le domaine vers le site, cliquez sur « Activer » : les clients arrivent alors directement sur l’espace du restaurant.</p></div></div><div class="table-wrap"><table><thead><tr><th>DOMAINE</th><th>RESTAURANT</th><th>STATUT</th><th>ACTION</th></tr></thead><tbody id="domain-rows"></tbody></table></div><p class="empty-state" id="domains-empty" hidden>Aucun domaine réservé.</p></section>
 <div class="prototype-note"><strong>Mode prototype</strong><span>Données en direct depuis Supabase. La commission (300 FCFA) est comptée quand le restaurant confirme une commande ; les paiements ne sont pas encore automatisés.</span></div>
 </main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
@@ -92,6 +95,37 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
   async function loadStats(){
     var r=await supa.rpc('platform_order_stats');if(r.error)throw r.error;stats=r.data||stats;render();
   }
+  var REASONS={restaurant_refus:'Le restaurant a refusé',restaurant_sans_reponse:'Pas de réponse sous 15 min',erreur_technique:'Erreur technique RestoGab',double_paiement:'Double paiement / mauvais montant',fraude_abus:'Fraude ou abus du restaurant'};
+  var payOrders=[];
+  async function loadPayments(){
+    var r=await supa.rpc('admin_list_orders');if(r.error)throw r.error;payOrders=r.data||[];
+    var body=document.getElementById('payment-rows'),now=Date.now();
+    body.innerHTML=payOrders.map(function(o){
+      var fee=o.fee_status==='paid'?'Reçus ('+money(o.commission)+')':o.fee_status==='refunded'?'Remboursés · '+safe(REASONS[o.refund_reason]||''):(o.status==='cancelled'?'Annulée, non payée':'À encaisser');
+      var late=o.fee_status==='paid'&&o.status==='pending'&&o.fee_paid_at&&(now-new Date(o.fee_paid_at).getTime())>15*60000?' <strong style="color:#a52a2a">⚠ sans réponse du restaurant &gt; 15 min</strong>':'';
+      var act='';
+      if(o.fee_status==='unpaid'&&o.status!=='cancelled')act='<button class="action-btn approve" data-pay="'+safe(o.id)+'">Frais reçus</button>';
+      else if(o.fee_status==='paid')act='<select data-reason="'+safe(o.id)+'"><option value="">Motif…</option>'+Object.keys(REASONS).map(function(k){return '<option value="'+k+'">'+safe(REASONS[k])+'</option>';}).join('')+'</select> <button class="action-btn" data-refund="'+safe(o.id)+'">Rembourser</button>';
+      return '<tr><td><strong>'+safe(o.reference)+'</strong></td><td>'+safe(o.restaurant)+'<br><small>'+safe(o.item_name)+(o.quantity>1?' ×'+o.quantity:'')+'</small></td><td>'+new Date(o.created_at).toLocaleString('fr-FR')+'</td><td>'+fee+late+'</td><td>'+act+'</td></tr>';
+    }).join('');
+    document.getElementById('payments-empty').hidden=payOrders.length>0;
+  }
+  document.getElementById('payment-rows').addEventListener('click',async function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.pay){b.disabled=true;var r=await supa.rpc('admin_mark_fee_paid',{p_order_id:b.dataset.pay});if(r.error){alert('Impossible : '+r.error.message);}await loadPayments();await loadStats();return;}
+    if(b.dataset.refund){var sel=document.querySelector('select[data-reason="'+b.dataset.refund+'"]');if(!sel||!sel.value){alert('Choisissez d’abord le motif du remboursement.');return;}
+      if(!confirm('Confirmer le remboursement ('+REASONS[sel.value]+') ? Pensez à renvoyer l’argent au client.'))return;
+      b.disabled=true;var q=await supa.rpc('admin_refund_fee',{p_order_id:b.dataset.refund,p_reason:sel.value});if(q.error){alert('Impossible : '+q.error.message);}await loadPayments();await loadStats();}
+  });
+  async function loadPaymentNumbers(){
+    var r=await supa.from('platform_settings').select('value').eq('key','payment').maybeSingle();
+    var v=(r.data&&r.data.value)||{};document.getElementById('pay-airtel').value=v.airtel||'';document.getElementById('pay-moov').value=v.moov||'';
+  }
+  document.getElementById('pay-save').addEventListener('click',async function(){
+    var m=document.getElementById('pay-msg');
+    var r=await supa.from('platform_settings').upsert({key:'payment',value:{airtel:document.getElementById('pay-airtel').value.trim().slice(0,30),moov:document.getElementById('pay-moov').value.trim().slice(0,30)}},{onConflict:'key'});
+    m.textContent=r.error?('Erreur : '+r.error.message):'Numéros enregistrés.';
+  });
   var domains=[];
   async function loadDomains(){
     var r=await supa.from('restaurant_domains').select('id,domain,verified_at,restaurants(name,slug,status)').order('created_at',{ascending:false});
@@ -120,7 +154,7 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
     document.getElementById('stat-total').textContent=restaurants.length;
     document.getElementById('stat-orders').textContent=stats.orders;
     document.getElementById('stat-revenue').textContent=money(stats.commissions);
-    document.getElementById('revenue-caption').textContent='Commissions : '+money(stats.commissions)+' · '+stats.pending+' commande(s) en attente de confirmation · abonnements non suivis';
+    document.getElementById('revenue-caption').textContent='Frais encaissés : '+money(stats.commissions)+' · '+stats.pending+' commande(s) en attente de paiement · '+(stats.refunded||0)+' remboursée(s)';
     var visible=restaurants.filter(function(x){var hay=[x.name,x.owner_name,x.city,x.contact_email,x.phone].join(' ').toLowerCase();return (!q||hay.indexOf(q)!==-1)&&(st==='all'||x.status===st);});
     rows.innerHTML=visible.map(function(x){
       var status=x.status||'pending',actions='';
@@ -132,7 +166,7 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
     }).join('');
     empty.hidden=visible.length>0;document.getElementById('result-count').textContent=visible.length+' restaurant'+(visible.length>1?'s':'');
   }
-  async function refresh(){try{await Promise.all([loadRestaurants(),loadSettings(),loadStats(),loadDomains()]);}catch(e){alert('Impossible de charger les données Supabase : '+(e.message||e));}}
+  async function refresh(){try{await Promise.all([loadRestaurants(),loadSettings(),loadStats(),loadDomains(),loadPayments(),loadPaymentNumbers()]);}catch(e){alert('Impossible de charger les données Supabase : '+(e.message||e));}}
   if(!cfg||!sdk||!sdk.createClient){say('Configuration Supabase manquante ou SDK non chargé.',false);return;}
   supa=sdk.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   authForm.addEventListener('submit',async function(e){
