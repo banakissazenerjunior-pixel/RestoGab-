@@ -32,7 +32,7 @@ Les migrations `rest/supabase/SCHEMA_ALREADY_APPLIED.sql` ont déjà été appli
 ## Mise à jour : tout est relié
 - Inscription restaurateur : compte Supabase + restaurant (statut « pending ») + domaine proposé, via `register_restaurant_for_current_user`. Le Super Admin active le restaurant.
 - Connexion restaurateur et `admin.html` : session Supabase obligatoire, menu (plats) et photos de plats dans `restaurant_dishes` + Storage `restaurant-media`.
-- Site public : `delice.html?r=<slug>` charge le menu depuis Supabase.
+- Site public : `restaurant.html?r=<slug>` charge le menu depuis Supabase.
 - Sécurité : un restaurateur ne peut pas modifier `status` ni `created_by` (trigger), chaque restaurant ne voit que ses données, le Super Admin gère tout.
 - Personnalisation (logo, couverture, présentation, 3 photos de galerie) : stockée dans Supabase (Storage + `restaurant_photos`) et appliquée sur le site public.
 - Réservations : enregistrées dans `restaurant_reservations` à l'envoi du formulaire (en plus de WhatsApp) et affichées dans l'admin (actualisation toutes les 30 s).
@@ -42,7 +42,7 @@ Les migrations `rest/supabase/SCHEMA_ALREADY_APPLIED.sql` ont déjà été appli
 ## Domaines automatiques par restaurant
 - À l'inscription, le domaine est proposé automatiquement (`www.nom-du-restaurant.ga` ou `.com`, au choix), la disponibilité est vérifiée en direct et le nom est réservé dans `restaurant_domains` (sans « www. », qui est un alias).
 - Le restaurateur voit son adresse et son statut dans `admin.html` (carte « Mon adresse web »), avec un lien direct utilisable tout de suite.
-- Quand un client ouvre le domaine d'un restaurant actif, `js/domain-router.js` l'envoie directement sur `delice.html?r=<slug>`, sans passer par l'accueil RestoGab.
+- Quand un client ouvre le domaine d'un restaurant actif, `le routeur de domaine de `index.html`` l'envoie directement sur `restaurant.html?r=<slug>`, sans passer par l'accueil RestoGab.
 - Le Super Admin clique sur « Activer » (panneau Domaines) une fois le domaine acheté et pointé. Conditions techniques (hors code) : acheter le domaine (.ga via un registrar agréé, .com chez un registrar), ajouter `www.` et le domaine nu comme domaines du même hébergement du dossier `rest`, et renseigner les domaines de la plateforme dans `RESTOGAB_PLATFORM_HOSTS` (`js/supabase-config.js`).
 
 ## Mot de passe oublié

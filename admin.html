@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#315b42">
-    <title>Administration – Le Délice</title>
+    <title>Administration – RestoGab</title>
     <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--green:#315b42;--green-dark:#244632;--gold:#d1ab6a;--ink:#292d2a;--muted:#727a74;--paper:#f5f6f2;--line:#e7eae5;--white:#fff}
@@ -106,7 +106,7 @@ tr:last-child td{border-bottom:0}
 <body>
     <div class="admin-layout">
         <aside class="sidebar">
-            <a class="brand" href="delice.html"><span class="brand-mark">L</span><span>Le Délice<small>Administration</small></span></a>
+            <a class="brand" href="restaurant.html"><span class="brand-mark">L</span><span id="brand-name">Mon restaurant<small>Administration</small></span></a>
             <p class="side-label">GESTION</p>
             <button class="side-link active" data-view="overview"><span>▦</span> Tableau de bord</button>
             <button class="side-link" data-view="menu"><span>☷</span> Gestion du menu</button>
@@ -114,8 +114,8 @@ tr:last-child td{border-bottom:0}
             <button class="side-link" data-view="orders"><span>🛍</span> Commandes <b class="nav-count" id="nav-orders">0</b></button>
             <button class="side-link" data-view="reservations"><span>▣</span> Réservations <b class="nav-count" id="nav-reservations">0</b></button>
             <div class="sidebar-bottom">
-                <a class="side-link site-link" href="delice.html">↗ Voir le site public</a>
-                <p>Le Délice · Espace de démonstration</p>
+                <a class="side-link site-link" href="restaurant.html">↗ Voir le site public</a>
+                <p id="side-name">Mon restaurant</p>
             </div>
         </aside>
 
@@ -136,7 +136,7 @@ tr:last-child td{border-bottom:0}
                 <div class="panel" id="domain-card" style="margin:16px 0;padding:18px;"><h3 style="margin:0 0 8px;">Mon adresse web</h3><p id="domain-main" style="margin:0;font-size:1.1rem;"><strong>—</strong></p><p id="domain-status" style="margin:6px 0 0;"></p><p style="margin:10px 0 0;">Lien direct utilisable dès maintenant : <a id="direct-link" href="#" target="_blank" rel="noopener">—</a></p></div>
                 <div class="welcome">
                     <div><p class="eyebrow">BIENVENUE</p><h2>Bonjour, responsable 👋</h2><p>Voici un aperçu de votre restaurant.</p></div>
-                    <a class="primary-btn" href="delice.html" target="_blank" rel="noopener">Voir le site public ↗</a>
+                    <a class="primary-btn" href="restaurant.html" target="_blank" rel="noopener">Voir le site public ↗</a>
                 </div>
                 <div class="stats-grid">
                     <article class="stat-card"><span class="stat-icon">☷</span><p>Plats enregistrés</p><strong id="stat-dishes">0</strong><small>Dans votre menu</small></article>
@@ -176,7 +176,7 @@ tr:last-child td{border-bottom:0}
             </section>
 
             <section class="view" id="view-customize">
-                <div class="section-heading"><div><p class="eyebrow">IDENTITÉ DU RESTAURANT</p><h2>Personnaliser mon site</h2><p>Ajoutez vos propres images. L’aperçu sera appliqué à la vitrine publique Le Délice.</p></div></div>
+                <div class="section-heading"><div><p class="eyebrow">IDENTITÉ DU RESTAURANT</p><h2>Personnaliser mon site</h2><p>Ajoutez vos propres images. L’aperçu sera appliqué à la vitrine publique de votre restaurant.</p></div></div>
                 <div class="panel customization-panel">
                     <div class="customization-grid">
                         <article class="custom-image-card"><h3>Logo du restaurant</h3><p>Votre logo remplace le nom dans l’en-tête du site.</p><label for="site-logo">Choisir un logo</label><input id="site-logo" type="file" accept="image/*"><img id="site-logo-preview" class="site-image-preview logo-preview" alt="Aperçu du logo" hidden><button type="button" class="secondary-btn clear-image" data-clear-image="logo">Retirer le logo</button></article>
@@ -214,7 +214,7 @@ tr:last-child td{border-bottom:0}
             <label for="dish-name">Nom du plat</label><input id="dish-name" type="text" required maxlength="80" placeholder="Ex. Poulet braisé">
             <label for="dish-description">Description</label><textarea id="dish-description" rows="3" maxlength="220" placeholder="Décrivez brièvement le plat"></textarea>
             <label for="dish-price">Prix (FCFA)</label><input id="dish-price" type="number" min="0" step="1" required placeholder="5000">
-            <label for="dish-image">Photo (URL ou nom de fichier, facultatif)</label><input id="dish-image" type="text" placeholder="https://... ou plat1.jpg"><label for="dish-photo">Ou choisir une photo depuis votre téléphone</label><input id="dish-photo" type="file" accept="image/*"><img id="dish-photo-preview" class="upload-preview" alt="Aperçu de la photo" hidden>
+            <label for="dish-image">Photo (URL ou nom de fichier, facultatif)</label><input id="dish-image" type="text" placeholder="https://..."><label for="dish-photo">Ou choisir une photo depuis votre téléphone</label><input id="dish-photo" type="file" accept="image/*"><img id="dish-photo-preview" class="upload-preview" alt="Aperçu de la photo" hidden>
             <label class="check-label"><input id="dish-available" type="checkbox" checked> Plat disponible</label>
             <p class="modal-error" id="modal-error" role="alert"></p>
             <div class="modal-actions"><button type="button" class="secondary-btn" id="cancel-modal">Annuler</button><button type="submit" class="primary-btn">Enregistrer le plat</button></div>
@@ -352,18 +352,18 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
 ;
 /* ===== js/menu.js ===== */
 /* ==========================================================
-   LE DÉLICE – Configuration et menu
+   RESTOGAB – Configuration
    Réglages du site (numéro WhatsApp, lien Google Sheets) et
    menu de secours. Voir le README pour le mode d'emploi.
    ========================================================== */
 
 var RESTAURANT = {
-    nom: "Le Délice",
-    // Slug du restaurant dans Supabase (ou ouvrir delice.html?r=slug-du-restaurant)
+    nom: "Restaurant",
+    // Slug du restaurant dans Supabase (ou ouvrir restaurant.html?r=slug-du-restaurant)
     slug: "",
     // Numéro WhatsApp au format international, sans « + » ni espaces
     // À FAIRE : remplacer XXXXXXXX par le vrai numéro
-    whatsapp: "241XXXXXXXX",
+    whatsapp: "",
     // Lien « CSV » du tableau Google Sheets publié (voir README).
     // Si ce champ est rempli, le menu vient du tableau ; si le tableau est
     // injoignable, le site affiche le menu de secours ci-dessous.
@@ -373,33 +373,7 @@ var RESTAURANT = {
     maxPersonnes: 12
 };
 
-// Menu de secours (et menu utilisé tant que feuilleCSV est vide)
-var MENU = [
-    {
-        id: "plat-special",
-        nom: "Plat spécial",
-        description: "Une recette préparée avec soin.",
-        prix: 5000,
-        image: "plat1.jpg",
-        disponible: true
-    },
-    {
-        id: "plat-traditionnel",
-        nom: "Plat traditionnel",
-        description: "Une explosion de saveurs.",
-        prix: 4500,
-        image: "plat2.jpg",
-        disponible: true
-    },
-    {
-        id: "plat-gourmand",
-        nom: "Plat gourmand",
-        description: "Le plaisir dans chaque bouchée.",
-        prix: 6000,
-        image: "plat3.jpg",
-        disponible: true
-    }
-];
+var MENU = [];
 
 ;
 /* ===== js/admin.js ===== */
@@ -474,7 +448,9 @@ var MENU = [
             var h = document.querySelector("#view-overview .welcome h2"), t = document.querySelector("#view-overview .welcome p:not(.eyebrow)");
             if (h) h.textContent = "Bienvenue, " + (c.restaurant.owner_name || "responsable") + " 👋";
             if (t) t.textContent = "Votre espace « " + c.restaurant.name + " » est prêt. Personnalisez votre site et ajoutez vos plats.";
-            var directUrl = new URL("delice.html?r=" + encodeURIComponent(c.restaurant.slug), location.href).href;
+            var directUrl = new URL("restaurant.html?r=" + encodeURIComponent(c.restaurant.slug), location.href).href;
+            document.querySelectorAll('a[href="restaurant.html"]').forEach(function(a){ a.href = directUrl; });
+            var bn0 = document.getElementById("brand-name"); if (bn0) bn0.childNodes[0].nodeValue = c.restaurant.name; var sn = document.getElementById("side-name"); if (sn) sn.textContent = c.restaurant.name;
             var dl = document.getElementById("direct-link"); dl.href = directUrl; dl.textContent = directUrl;
             window.RGData.loadDomains(c.restaurant.id).then(function(list){
                 var main = document.querySelector("#domain-main strong"), st = document.getElementById("domain-status");

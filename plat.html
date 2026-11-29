@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#315b42">
-    <title>Plat – Le Délice</title>
+    <title>Plat – RestoGab</title>
     <style>
 /* ==========================================================
    LE DÉLICE – Feuille de style
@@ -254,22 +254,22 @@ a.menu-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0, 
 
     <header class="site-header">
         <nav class="navbar" aria-label="Navigation principale">
-            <a class="logo" href="delice.html#accueil">Le Délice</a>
+            <a class="logo" href="restaurant.html#accueil" data-resto-name>Restaurant</a>
 
             <ul class="nav-links">
-                <li><a href="delice.html#accueil">Accueil</a></li>
-                <li><a href="delice.html#apropos">À propos</a></li>
-                <li><a href="delice.html#menu">Notre menu</a></li>
-                <li><a href="delice.html#reservation">Réservation</a></li>
-                <li><a href="delice.html#contact">Contact</a></li>
+                <li><a href="restaurant.html#accueil">Accueil</a></li>
+                <li><a href="restaurant.html#apropos">À propos</a></li>
+                <li><a href="restaurant.html#menu">Notre menu</a></li>
+                <li><a href="restaurant.html#reservation">Réservation</a></li>
+                <li><a href="restaurant.html#contact">Contact</a></li>
             </ul>
 
-            <a href="delice.html#reservation" class="btn nav-btn">Réserver</a>
+            <a href="restaurant.html#reservation" class="btn nav-btn">Réserver</a>
         </nav>
     </header>
 
     <main id="contenu" class="dish-page">
-        <a class="back-link" href="delice.html#menu">← Retour au menu</a>
+        <a class="back-link" href="restaurant.html#menu">← Retour au menu</a>
 
         <section class="dish" id="plat-detail">
             <noscript>Activez JavaScript pour afficher ce plat.</noscript>
@@ -277,8 +277,8 @@ a.menu-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0, 
     </main>
 
     <footer class="site-footer">
-        <p class="footer-logo">Le Délice</p>
-        <p>© 2026 Le Délice – Tous droits réservés.</p>
+        <p class="footer-logo" data-resto-name>Restaurant</p>
+        <p>© 2026 <span data-resto-name>Restaurant</span> – Tous droits réservés.</p>
     </footer>
 
 <script>
@@ -413,18 +413,18 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
 ;
 /* ===== js/menu.js ===== */
 /* ==========================================================
-   LE DÉLICE – Configuration et menu
+   RESTOGAB – Configuration du site restaurant
    Réglages du site (numéro WhatsApp, lien Google Sheets) et
    menu de secours. Voir le README pour le mode d'emploi.
    ========================================================== */
 
 var RESTAURANT = {
-    nom: "Le Délice",
-    // Slug du restaurant dans Supabase (ou ouvrir delice.html?r=slug-du-restaurant)
+    nom: "Restaurant",
+    // Slug du restaurant dans Supabase (ou ouvrir restaurant.html?r=slug-du-restaurant)
     slug: "",
     // Numéro WhatsApp au format international, sans « + » ni espaces
     // À FAIRE : remplacer XXXXXXXX par le vrai numéro
-    whatsapp: "241XXXXXXXX",
+    whatsapp: "",
     // Lien « CSV » du tableau Google Sheets publié (voir README).
     // Si ce champ est rempli, le menu vient du tableau ; si le tableau est
     // injoignable, le site affiche le menu de secours ci-dessous.
@@ -434,37 +434,12 @@ var RESTAURANT = {
     maxPersonnes: 12
 };
 
-// Menu de secours (et menu utilisé tant que feuilleCSV est vide)
-var MENU = [
-    {
-        id: "plat-special",
-        nom: "Plat spécial",
-        description: "Une recette préparée avec soin.",
-        prix: 5000,
-        image: "plat1.jpg",
-        disponible: true
-    },
-    {
-        id: "plat-traditionnel",
-        nom: "Plat traditionnel",
-        description: "Une explosion de saveurs.",
-        prix: 4500,
-        image: "plat2.jpg",
-        disponible: true
-    },
-    {
-        id: "plat-gourmand",
-        nom: "Plat gourmand",
-        description: "Le plaisir dans chaque bouchée.",
-        prix: 6000,
-        image: "plat3.jpg",
-        disponible: true
-    }
-];
+// Aucun menu de démonstration : les plats viennent de Supabase
+var MENU = [];
 
 ;
 /* ===== js/app.js ===== */
-/* Le Délice – menu (Google Sheets ou menu.js), page détail d'un plat,
+/* RestoGab – menu (Google Sheets ou menu.js), page détail d'un plat,
    réservation et commande par WhatsApp */
 (function () {
     "use strict";
@@ -473,7 +448,19 @@ var MENU = [
     var slugResto = new URLSearchParams(location.search).get("r") || (window.RESTAURANT && RESTAURANT.slug) || "";
     var donneesPubliques = (window.RGData && slugResto) ? window.RGData.loadPublic(slugResto).catch(function(){ return null; }) : Promise.resolve(null);
     var restoId = null;
-    donneesPubliques.then(function(d){ if (d) { restoId = d.restaurant.id; appliquerPersonnalisation(d.branding || {}); } });
+    if (!slugResto || !window.RGData) { location.replace("index.html#restaurants"); }
+    donneesPubliques.then(function(d){
+        if (!d) { location.replace("index.html#restaurants"); return; }
+        var r = d.restaurant; restoId = r.id; RESTAURANT.nom = r.name;
+        var digits = String(r.phone || "").replace(/\D/g, "");
+        if (digits) RESTAURANT.whatsapp = digits.indexOf("241") === 0 ? digits : "241" + digits.replace(/^0+/, "");
+        document.querySelectorAll("[data-resto-name]").forEach(function(e){ e.textContent = r.name; });
+        document.querySelectorAll("[data-whatsapp]").forEach(function(a){ a.href = lienWhatsApp("Bonjour, je souhaite réserver une table."); });
+        document.querySelectorAll('a[href^="restaurant.html"]').forEach(function(a){ var p = a.getAttribute("href").split("#"); a.href = "restaurant.html?r=" + encodeURIComponent(slugResto) + (p[1] ? "#" + p[1] : ""); });
+        var ab = document.querySelector("#apropos .about-content p:not(.eyebrow)"); if (ab && r.description) ab.textContent = r.description;
+        if (!/Plat/.test(document.title)) document.title = r.name + " – RestoGab"; else document.title = document.title.replace(/– .*$/, "– " + r.name);
+        appliquerPersonnalisation(d.branding || {});
+    });
     function appliquerPersonnalisation(cfg){
         var hero = document.querySelector(".hero");
         var about = document.querySelector(".about");
@@ -609,10 +596,7 @@ var MENU = [
     // Google Sheets si configuré, sinon (ou en cas de panne) dernier menu connu, sinon menu.js
     function chargerMenu() {
         if (window.RGData && slugResto) {
-            return donneesPubliques.then(function (d) {
-                if (d && d.menu.length) return d.menu;
-                return menuDuFichier();
-            });
+            return donneesPubliques.then(function (d) { return d ? d.menu : []; });
         }
         var url = RESTAURANT.feuilleCSV;
         if (!url) return Promise.resolve(menuDuFichier());
@@ -686,7 +670,7 @@ var MENU = [
             zone.appendChild(el("h1", "", "Plat introuvable"));
             zone.appendChild(el("p", "", "Ce plat n'est plus au menu ou le lien est incorrect."));
             var retour = el("a", "btn", "Voir le menu");
-            retour.href = "delice.html#menu";
+            retour.href = "restaurant.html#menu";
             zone.appendChild(retour);
             return;
         }
