@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://thkriznjcpypbhypoeno.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#315b42">
@@ -313,12 +314,10 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
   // Restaurateur connecté + son restaurant actif (sinon null)
   async function ownerContext(){
     var s=await client.auth.getSession();if(!s.data.session)return null;
-    var uid=s.data.session.user.id;
-    var m=await client.from('restaurant_members').select('restaurant_id,role').eq('user_id',uid);
-    if(m.error||!m.data||!m.data.length)return null;
-    var r=await client.from('restaurants').select('id,name,slug,owner_name,restaurant_type,contact_email,phone,city,address,description,status,logo_path,cover_image_path').in('id',m.data.map(function(x){return x.restaurant_id;})).limit(1);
-    if(r.error||!r.data||!r.data.length)return null;
-    return {user:s.data.session.user,restaurant:r.data[0],role:m.data[0].role};
+    var r=await client.rpc('get_my_restaurant');
+    if(r.error||!r.data)return null;
+    var role=r.data.member_role;delete r.data.member_role;
+    return {user:s.data.session.user,restaurant:r.data,role:role};
   }
   function mapDish(d){return {id:d.id,nom:d.name,description:d.description||'',prix:d.price,image:publicUrl(d.image_path),imagePath:d.image_path||'',disponible:d.is_available};}
   async function loadMenu(restaurantId){
@@ -407,7 +406,9 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
     var r=await client.from('restaurant_domains').select('domain,verified_at').eq('restaurant_id',restaurantId).order('created_at');
     if(r.error)throw r.error;return r.data||[];
   }
-  window.RGData={loadDomains:loadDomains,client:client,createOrder:createOrder,loadOrders:loadOrders,updateOrderStatus:updateOrderStatus,ownerContext:ownerContext,loadMenu:loadMenu,saveMenu:saveMenu,loadPublic:loadPublic,loadBranding:loadBranding,loadReservations:loadReservations,saveBranding:saveBranding,createReservation:createReservation,publicUrl:publicUrl};
+  async function cancelOrder(id){var r=await client.rpc('cancel_order',{p_order_id:id});if(r.error)throw r.error;return r.data;}
+  async function getOrderStatus(id){var r=await client.rpc('get_order_status',{p_order_id:id});if(r.error)throw r.error;return r.data;}
+  window.RGData={cancelOrder:cancelOrder,getOrderStatus:getOrderStatus,loadDomains:loadDomains,client:client,createOrder:createOrder,loadOrders:loadOrders,updateOrderStatus:updateOrderStatus,ownerContext:ownerContext,loadMenu:loadMenu,saveMenu:saveMenu,loadPublic:loadPublic,loadBranding:loadBranding,loadReservations:loadReservations,saveBranding:saveBranding,createReservation:createReservation,publicUrl:publicUrl};
 })();
 
 ;
@@ -460,6 +461,7 @@ var MENU = [];
         var ab = document.querySelector("#apropos .about-content p:not(.eyebrow)"); if (ab && r.description) ab.textContent = r.description;
         if (!/Plat/.test(document.title)) document.title = r.name + " – RestoGab"; else document.title = document.title.replace(/– .*$/, "– " + r.name);
         appliquerPersonnalisation(d.branding || {});
+        afficherMesCommandes();
     });
     function appliquerPersonnalisation(cfg){
         var hero = document.querySelector(".hero");
@@ -661,6 +663,52 @@ var MENU = [];
         });
     }
 
+
+    /* ---------- Mes commandes (le client peut annuler tant que le restaurant n'a pas confirmé) ---------- */
+    var CLE_CMD = "restogab-mes-commandes-v1";
+    var LIBELLES_CMD = { pending: "En attente de confirmation", confirmed: "Confirmée par le restaurant", completed: "Terminée", cancelled: "Annulée" };
+    function lireCommandes() {
+        try { return JSON.parse(localStorage.getItem(CLE_CMD) || "[]").filter(function (c) { return c && c.id && c.slug === slugResto; }); } catch (e) { return []; }
+    }
+    function memoriserCommande(c) {
+        try { var all = JSON.parse(localStorage.getItem(CLE_CMD) || "[]"); all.unshift({ id: c.id, plat: c.plat, slug: c.slug }); localStorage.setItem(CLE_CMD, JSON.stringify(all.slice(0, 10))); } catch (e) { /* ignoré */ }
+    }
+    function afficherMesCommandes() {
+        var main = document.querySelector("main");
+        if (!main || !window.RGData) return;
+        var ancien = document.getElementById("mes-commandes"); if (ancien) ancien.remove();
+        var cmds = lireCommandes().slice(0, 5);
+        if (!cmds.length) return;
+        var box = el("section", "", ""); box.id = "mes-commandes";
+        box.style.cssText = "max-width:720px;margin:24px auto;padding:16px 20px;border:1px solid #ddd;border-radius:12px;background:#fff;";
+        box.appendChild(el("h2", "", "Mes commandes"));
+        cmds.forEach(function (c) {
+            var ref = "#" + String(c.id).slice(0, 8).toUpperCase();
+            var row = el("div", "", ""); row.style.cssText = "display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 0;border-top:1px solid #eee;";
+            var info = el("span", "", c.plat + " · " + ref + " · chargement…"); row.appendChild(info); box.appendChild(row);
+            window.RGData.getOrderStatus(c.id).then(function (s) {
+                if (!s) { info.textContent = c.plat + " · " + ref + " · introuvable"; return; }
+                info.textContent = c.plat + " · " + ref + " · " + (LIBELLES_CMD[s.status] || s.status);
+                if (s.status === "pending") {
+                    var b = el("button", "btn", "Annuler ma commande"); b.type = "button"; b.style.cssText = "padding:6px 14px;";
+                    b.addEventListener("click", function () {
+                        if (!window.confirm("Annuler cette commande ?")) return;
+                        b.disabled = true;
+                        window.RGData.cancelOrder(c.id).then(function (res) {
+                            if (res === "locked") window.alert("Cette commande est déjà confirmée par le restaurant. Contactez-le directement sur WhatsApp pour la modifier.");
+                            else window.alert("Votre commande est annulée. Si vous avez déjà écrit au restaurant sur WhatsApp, prévenez-le.");
+                            afficherMesCommandes();
+                        }).catch(function () { window.alert("Annulation impossible pour le moment. Réessayez."); b.disabled = false; });
+                    });
+                    row.appendChild(b);
+                } else if (s.status === "confirmed") {
+                    row.appendChild(el("small", "", "Pour la modifier, contactez le restaurant sur WhatsApp."));
+                }
+            }).catch(function () { info.textContent = c.plat + " · " + ref; });
+        });
+        main.appendChild(box);
+    }
+
     function afficherPlat(zone, menu) {
         vider(zone);
         var id = new URLSearchParams(window.location.search).get("id");
@@ -689,7 +737,7 @@ var MENU = [];
         commander.target = "_blank";
         commander.rel = "noopener";
         commander.addEventListener("click", function(){
-            if (window.RGData && restoId && /^[0-9a-f-]{36}$/i.test(String(plat.id))) window.RGData.createOrder(restoId, plat.id, 1).catch(function(){});
+            if (window.RGData && restoId && /^[0-9a-f-]{36}$/i.test(String(plat.id))) window.RGData.createOrder(restoId, plat.id, 1).then(function(id){ memoriserCommande({ id: id, plat: plat.nom, slug: slugResto }); afficherMesCommandes(); }).catch(function(){});
         });
         infos.appendChild(commander);
         infos.appendChild(el("p", "dish-note", "Votre commande s'ouvre dans WhatsApp, le restaurant la confirme avec vous."));

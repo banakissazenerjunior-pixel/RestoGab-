@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://thkriznjcpypbhypoeno.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#315b42">
@@ -252,12 +253,10 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
   // Restaurateur connecté + son restaurant actif (sinon null)
   async function ownerContext(){
     var s=await client.auth.getSession();if(!s.data.session)return null;
-    var uid=s.data.session.user.id;
-    var m=await client.from('restaurant_members').select('restaurant_id,role').eq('user_id',uid);
-    if(m.error||!m.data||!m.data.length)return null;
-    var r=await client.from('restaurants').select('id,name,slug,owner_name,restaurant_type,contact_email,phone,city,address,description,status,logo_path,cover_image_path').in('id',m.data.map(function(x){return x.restaurant_id;})).limit(1);
-    if(r.error||!r.data||!r.data.length)return null;
-    return {user:s.data.session.user,restaurant:r.data[0],role:m.data[0].role};
+    var r=await client.rpc('get_my_restaurant');
+    if(r.error||!r.data)return null;
+    var role=r.data.member_role;delete r.data.member_role;
+    return {user:s.data.session.user,restaurant:r.data,role:role};
   }
   function mapDish(d){return {id:d.id,nom:d.name,description:d.description||'',prix:d.price,image:publicUrl(d.image_path),imagePath:d.image_path||'',disponible:d.is_available};}
   async function loadMenu(restaurantId){
@@ -346,7 +345,9 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
     var r=await client.from('restaurant_domains').select('domain,verified_at').eq('restaurant_id',restaurantId).order('created_at');
     if(r.error)throw r.error;return r.data||[];
   }
-  window.RGData={loadDomains:loadDomains,client:client,createOrder:createOrder,loadOrders:loadOrders,updateOrderStatus:updateOrderStatus,ownerContext:ownerContext,loadMenu:loadMenu,saveMenu:saveMenu,loadPublic:loadPublic,loadBranding:loadBranding,loadReservations:loadReservations,saveBranding:saveBranding,createReservation:createReservation,publicUrl:publicUrl};
+  async function cancelOrder(id){var r=await client.rpc('cancel_order',{p_order_id:id});if(r.error)throw r.error;return r.data;}
+  async function getOrderStatus(id){var r=await client.rpc('get_order_status',{p_order_id:id});if(r.error)throw r.error;return r.data;}
+  window.RGData={cancelOrder:cancelOrder,getOrderStatus:getOrderStatus,loadDomains:loadDomains,client:client,createOrder:createOrder,loadOrders:loadOrders,updateOrderStatus:updateOrderStatus,ownerContext:ownerContext,loadMenu:loadMenu,saveMenu:saveMenu,loadPublic:loadPublic,loadBranding:loadBranding,loadReservations:loadReservations,saveBranding:saveBranding,createReservation:createReservation,publicUrl:publicUrl};
 })();
 
 ;
