@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#315b42">
+    <title>Administration – Le Délice</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/restogab-data.js"></script>
+    <script src="js/menu.js" defer></script>
+    <script src="js/admin.js" defer></script>
+</head>
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <a class="brand" href="delice.html"><span class="brand-mark">L</span><span>Le Délice<small>Administration</small></span></a>
+            <p class="side-label">GESTION</p>
+            <button class="side-link active" data-view="overview"><span>▦</span> Tableau de bord</button>
+            <button class="side-link" data-view="menu"><span>☷</span> Gestion du menu</button>
+            <button class="side-link" data-view="customize"><span>✦</span> Personnaliser mon site</button>
+            <button class="side-link" data-view="orders"><span>🛍</span> Commandes <b class="nav-count" id="nav-orders">0</b></button>
+            <button class="side-link" data-view="reservations"><span>▣</span> Réservations <b class="nav-count" id="nav-reservations">0</b></button>
+            <div class="sidebar-bottom">
+                <a class="side-link site-link" href="delice.html">↗ Voir le site public</a>
+                <p>Le Délice · Espace de démonstration</p>
+            </div>
+        </aside>
+
+        <main class="main-area">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">ESPACE DE GESTION</p>
+                    <h1 id="page-title">Tableau de bord</h1>
+                </div>
+                <div class="topbar-right"><button class="notification-bell" id="notification-bell" type="button" aria-label="Notifications">🔔 <span id="notification-count">0</span></button><span class="status-dot"></span><span>Mode démonstration</span></div>
+            </header>
+
+            <section class="notice">
+                <strong>Prototype front-end :</strong> les modifications du menu sont enregistrées dans ce navigateur et visibles sur le site public ouvert sur le même appareil. Cette page ne dispose pas encore d'une authentification sécurisée ni d'une base de données partagée.
+            </section>
+
+            <section class="view active" id="view-overview">
+                <div class="panel" id="domain-card" style="margin:16px 0;padding:18px;"><h3 style="margin:0 0 8px;">Mon adresse web</h3><p id="domain-main" style="margin:0;font-size:1.1rem;"><strong>—</strong></p><p id="domain-status" style="margin:6px 0 0;"></p><p style="margin:10px 0 0;">Lien direct utilisable dès maintenant : <a id="direct-link" href="#" target="_blank" rel="noopener">—</a></p></div>
+                <div class="welcome">
+                    <div><p class="eyebrow">BIENVENUE</p><h2>Bonjour, responsable 👋</h2><p>Voici un aperçu de votre restaurant.</p></div>
+                    <a class="primary-btn" href="delice.html" target="_blank" rel="noopener">Voir le site public ↗</a>
+                </div>
+                <div class="stats-grid">
+                    <article class="stat-card"><span class="stat-icon">☷</span><p>Plats enregistrés</p><strong id="stat-dishes">0</strong><small>Dans votre menu</small></article>
+                    <article class="stat-card"><span class="stat-icon">✓</span><p>Plats disponibles</p><strong id="stat-available">0</strong><small>Visibles comme disponibles</small></article>
+                    <article class="stat-card"><span class="stat-icon">🛍</span><p>Commandes</p><strong id="stat-orders">0</strong><small>Demandes de commande reçues</small></article>
+                    <article class="stat-card"><span class="stat-icon">▣</span><p>Réservations</p><strong id="stat-reservations">0</strong><small>Demandes de table reçues</small></article>
+                    <article class="stat-card"><span class="stat-icon">↗</span><p>Ventes du jour</p><strong id="stat-sales-today">0</strong><small>Commandes effectivement enregistrées</small></article>
+                    <article class="stat-card"><span class="stat-icon">₣</span><p>Chiffre d'affaires du jour</p><strong id="stat-revenue-today">0 FCFA</strong><small>Total des ventes enregistrées aujourd'hui</small></article>
+                </div>
+                <p class="helper-text">Les nouvelles commandes et réservations envoyées depuis le site apparaissent ici avec une notification. Dans ce prototype, elles sont enregistrées sur ce navigateur.</p>
+                <div class="panel">
+                    <div class="panel-heading"><div><p class="eyebrow">ACCÈS RAPIDE</p><h3>Gérer votre restaurant</h3></div></div>
+                    <div class="quick-actions">
+                        <button class="quick-card" data-open-view="menu"><span>＋</span><strong>Gérer les plats</strong><small>Ajouter, modifier ou retirer un plat</small></button>
+                        <button class="quick-card" data-open-view="orders"><span>🛍</span><strong>Voir les commandes</strong><small>Consulter les demandes reçues</small></button>
+                        <button class="quick-card" data-open-view="reservations"><span>▣</span><strong>Voir les réservations</strong><small>Consulter les demandes de tables</small></button>
+                        <button class="quick-card" data-open-view="customize"><span>✦</span><strong>Personnaliser le site</strong><small>Ajouter votre logo et vos photos</small></button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="view" id="view-menu">
+                <div class="section-heading">
+                    <div><p class="eyebrow">CARTE DU RESTAURANT</p><h2>Gestion du menu</h2><p>Les changements enregistrés ici alimentent le menu du site public sur ce navigateur.</p></div>
+                    <button class="primary-btn" id="add-dish-btn">＋ Ajouter un plat</button>
+                </div>
+                <div class="panel">
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Plat</th><th>Prix</th><th>Disponibilité</th><th class="actions-col">Actions</th></tr></thead>
+                            <tbody id="dish-list"></tbody>
+                        </table>
+                    </div>
+                    <p class="empty-state" id="empty-menu" hidden>Aucun plat pour le moment. Ajoutez votre premier plat.</p>
+                </div>
+                <p class="helper-text">Vous pouvez maintenant choisir directement une photo depuis votre téléphone. Elle sera optimisée et conservée dans ce navigateur.</p>
+            </section>
+
+            <section class="view" id="view-customize">
+                <div class="section-heading"><div><p class="eyebrow">IDENTITÉ DU RESTAURANT</p><h2>Personnaliser mon site</h2><p>Ajoutez vos propres images. L’aperçu sera appliqué à la vitrine publique Le Délice.</p></div></div>
+                <div class="panel customization-panel">
+                    <div class="customization-grid">
+                        <article class="custom-image-card"><h3>Logo du restaurant</h3><p>Votre logo remplace le nom dans l’en-tête du site.</p><label for="site-logo">Choisir un logo</label><input id="site-logo" type="file" accept="image/*"><img id="site-logo-preview" class="site-image-preview logo-preview" alt="Aperçu du logo" hidden><button type="button" class="secondary-btn clear-image" data-clear-image="logo">Retirer le logo</button></article>
+                        <article class="custom-image-card"><h3>Photo de couverture</h3><p>La grande photo affichée en haut de votre site.</p><label for="site-cover">Choisir une couverture</label><input id="site-cover" type="file" accept="image/*"><img id="site-cover-preview" class="site-image-preview" alt="Aperçu de la couverture" hidden><button type="button" class="secondary-btn clear-image" data-clear-image="cover">Retirer la couverture</button></article>
+                        <article class="custom-image-card"><h3>Photo de présentation</h3><p>Image utilisée dans la section « Notre histoire ».</p><label for="site-about">Choisir une photo</label><input id="site-about" type="file" accept="image/*"><img id="site-about-preview" class="site-image-preview" alt="Aperçu de la présentation" hidden><button type="button" class="secondary-btn clear-image" data-clear-image="about">Retirer la photo</button></article>
+                    </div>
+                    <div class="custom-gallery-head"><div><h3>Galerie du restaurant</h3><p>Ajoutez jusqu’à 3 photos de votre salle, de vos plats ou de votre équipe.</p></div></div>
+                    <div class="customization-grid gallery-upload-grid">
+                        <article class="custom-image-card"><label for="site-gallery-1">Photo 1</label><input id="site-gallery-1" type="file" accept="image/*"><img id="site-gallery-1-preview" class="site-image-preview" alt="Aperçu de la photo 1" hidden><button type="button" class="secondary-btn clear-image" data-clear-image="gallery1">Retirer</button></article>
+                        <article class="custom-image-card"><label for="site-gallery-2">Photo 2</label><input id="site-gallery-2" type="file" accept="image/*"><img id="site-gallery-2-preview" class="site-image-preview" alt="Aperçu de la photo 2" hidden><button type="button" class="secondary-btn clear-image" data-clear-image="gallery2">Retirer</button></article>
+                        <article class="custom-image-card"><label for="site-gallery-3">Photo 3</label><input id="site-gallery-3" type="file" accept="image/*"><img id="site-gallery-3-preview" class="site-image-preview" alt="Aperçu de la photo 3" hidden><button type="button" class="secondary-btn clear-image" data-clear-image="gallery3">Retirer</button></article>
+                    </div>
+                    <p class="customization-message" id="customization-message" role="status" aria-live="polite"></p>
+                    <div class="customization-actions"><button type="button" class="secondary-btn" id="reset-customization">Rétablir les images d’origine</button><button type="button" class="primary-btn" id="save-customization">Enregistrer les images</button></div>
+                    <p class="helper-text">Prototype : les images sont optimisées et enregistrées dans le stockage local de ce navigateur. Pour les rendre disponibles à tous les visiteurs et sur tous les appareils, RestoGab devra ensuite utiliser un stockage serveur sécurisé.</p>
+                </div>
+            </section>
+
+            <section class="view" id="view-orders">
+                <div class="section-heading"><div><p class="eyebrow">ACTIVITÉ CLIENT</p><h2>Commandes reçues</h2><p>Les demandes faites depuis la vitrine apparaissent dans cette liste.</p></div></div>
+                <div class="panel"><div class="table-wrap"><table><thead><tr><th>Référence</th><th>Plat / demande</th><th>Date et heure</th><th>Statut</th></tr></thead><tbody id="orders-list"></tbody></table></div><p class="empty-state" id="empty-orders">Aucune commande reçue pour le moment.</p></div>
+            </section>
+            <section class="view" id="view-reservations">
+                <div class="section-heading"><div><p class="eyebrow">RELATION CLIENT</p><h2>Réservations</h2><p>Les demandes de tables reçues depuis le formulaire public.</p></div></div>
+                <div class="panel"><div class="table-wrap"><table><thead><tr><th>Client</th><th>Téléphone</th><th>Date / heure</th><th>Personnes</th><th>Remarque</th></tr></thead><tbody id="reservations-list"></tbody></table></div><p class="empty-state" id="empty-reservations">Aucune réservation reçue pour le moment.</p></div>
+            </section>
+            <section class="notification-panel panel" id="notification-panel" hidden><div class="panel-heading"><h3>Notifications récentes</h3><button class="secondary-btn" id="clear-notifications" type="button">Marquer comme lues</button></div><div id="notification-list"></div></section>
+        </main>
+    </div>
+
+    <div class="modal-backdrop" id="dish-modal" hidden>
+        <form class="modal" id="dish-form">
+            <div class="modal-head"><div><p class="eyebrow">CARTE DU RESTAURANT</p><h2 id="modal-title">Ajouter un plat</h2></div><button type="button" class="close-btn" id="close-modal" aria-label="Fermer">×</button></div>
+            <input type="hidden" id="dish-id">
+            <label for="dish-name">Nom du plat</label><input id="dish-name" type="text" required maxlength="80" placeholder="Ex. Poulet braisé">
+            <label for="dish-description">Description</label><textarea id="dish-description" rows="3" maxlength="220" placeholder="Décrivez brièvement le plat"></textarea>
+            <label for="dish-price">Prix (FCFA)</label><input id="dish-price" type="number" min="0" step="1" required placeholder="5000">
+            <label for="dish-image">Photo (URL ou nom de fichier, facultatif)</label><input id="dish-image" type="text" placeholder="https://... ou plat1.jpg"><label for="dish-photo">Ou choisir une photo depuis votre téléphone</label><input id="dish-photo" type="file" accept="image/*"><img id="dish-photo-preview" class="upload-preview" alt="Aperçu de la photo" hidden>
+            <label class="check-label"><input id="dish-available" type="checkbox" checked> Plat disponible</label>
+            <p class="modal-error" id="modal-error" role="alert"></p>
+            <div class="modal-actions"><button type="button" class="secondary-btn" id="cancel-modal">Annuler</button><button type="submit" class="primary-btn">Enregistrer le plat</button></div>
+        </form>
+    </div>
+</body>
+</html>

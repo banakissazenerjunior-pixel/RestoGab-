@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#153d2b">
+<title>Super Admin — RestoGab</title><link rel="stylesheet" href="css/super-admin.css">
+</head>
+<body>
+<aside class="sidebar"><a class="brand" href="index.html"><span class="brand-icon">R</span><span>Resto<span class="brand-accent">Gab</span><small>Super administration</small></span></a>
+<div class="side-label">PLATEFORME</div><a class="side-link active" href="#overview">▦ <span>Vue d'ensemble</span></a><a class="side-link" href="#restaurants">♧ <span>Restaurants</span></a><a class="side-link" href="#premium">★ <span>Abonnement Premium</span></a><a class="side-link" href="#restaurants" data-filter-link="pending">◷ <span>Demandes en attente</span><b id="pending-nav">0</b></a>
+<div class="sidebar-bottom"><span class="avatar">SA</span><span><strong id="admin-email-label">Super Admin</strong><small>Administrateur RestoGab</small><button type="button" id="logout-btn" style="margin-top:8px;">Déconnexion</button></span></div></aside>
+<main class="main"><header class="topbar"><div><p class="breadcrumb">RestoGab <span>/</span> Super Admin</p><h1>Vue d'ensemble</h1></div><a class="top-action" href="index.html">↗ Voir la plateforme</a></header>
+<section id="auth-panel" class="panel" style="max-width:760px;margin:24px auto;padding:24px;">
+<div class="panel-heading"><div><span class="eyebrow dark">ACCÈS SÉCURISÉ</span><h2>Connexion Super Admin</h2><p>Connectez-vous ou créez votre compte initial avec Supabase Auth.</p></div></div>
+<form id="auth-form" style="display:grid;gap:12px;max-width:480px;">
+<label>Email<input id="auth-email" type="email" autocomplete="email" required placeholder="votre@email.com" style="display:block;width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;"></label>
+<label>Mot de passe<input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="8 caractères minimum" style="display:block;width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;"></label>
+<label id="code-label">Code d’installation (uniquement pour créer le premier compte)<input id="auth-code" type="text" autocomplete="off" placeholder="RG-XXXXXXXXXXXX" style="display:block;width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;"></label>
+<p style="margin:0;"><button type="button" id="forgot-btn" style="background:none;border:0;padding:0;color:#246444;text-decoration:underline;cursor:pointer;font:inherit;">Mot de passe oublié ?</button></p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="refresh" type="submit" id="login-btn">Se connecter</button><button class="refresh" type="button" id="signup-btn">Créer mon compte</button></div>
+<p id="auth-message" role="status" style="margin:0;"></p>
+</form>
+<div style="margin-top:18px;padding:14px;background:#f5f7f5;border-radius:10px;"><strong>Première création du Super Admin</strong><p style="margin:8px 0;">Créez votre compte, confirmez l’email si demandé, puis ajoutez votre adresse dans la table sécurisée <code>super_admins</code> avec la requête SQL fournie dans le dossier <code>supabase</code> du ZIP. Ensuite reconnectez-vous.</p></div>
+</section>
+<div id="admin-content" hidden>\n<section class="welcome"><div><span class="eyebrow">CENTRE DE CONTRÔLE</span><h2>Bienvenue dans votre espace<br><em>de supervision.</em></h2><p>Suivez les restaurants créés sur RestoGab et gérez leur accès à la plateforme.</p></div><div class="welcome-mark">RG</div></section>
+<section class="stats" id="overview">
+<article class="stat-card revenue-card"><span class="stat-icon amber">₣</span><span class="stat-label">Chiffre d’affaires RestoGab</span><strong id="stat-revenue">0 FCFA</strong><small id="revenue-caption">Commissions : 0 FCFA · Abonnements : 0 FCFA</small></article>
+<article class="stat-card"><span class="stat-icon blue">▤</span><span class="stat-label">Commandes effectuées</span><strong id="stat-orders">0</strong><small>Commandes confirmées ou terminées · 300 FCFA chacune</small></article>
+<article class="stat-card"><span class="stat-icon green">♧</span><span class="stat-label">Restaurants inscrits</span><strong id="stat-total">0</strong><small>Tous les restaurants de RestoGab</small></article>
+</section>
+<section class="panel premium-panel" id="premium"><div class="panel-heading"><div><span class="eyebrow dark">ÉVOLUTION DU MODÈLE ÉCONOMIQUE</span><h2>Abonnement Premium</h2><p>Préparez le modèle mensuel à activer lorsque RestoGab aura grandi.</p></div></div>
+<div class="premium-settings"><label class="premium-toggle"><input type="checkbox" id="premium-enabled"><span><strong>Activer le modèle Premium</strong><small>Lorsque désactivé, aucun abonnement n'est exigé des restaurants.</small></span></label>
+<label class="price-field"><span>Prix mensuel de l’abonnement (FCFA)</span><input id="premium-price" type="number" min="0" step="500" placeholder="Prix à définir"></label>
+<button class="refresh" id="save-premium">Enregistrer les paramètres</button><p class="premium-help" id="premium-status">Mode gratuit au lancement. Vous pourrez activer Premium plus tard.</p></div></section>
+<section class="panel" id="restaurants"><div class="panel-heading"><div><span class="eyebrow dark">GESTION DU RÉSEAU</span><h2>Restaurants</h2><p>Consultez les sites créés et gérez les établissements.</p></div><button class="refresh" id="refresh">↻ Actualiser</button></div>
+<div class="toolbar"><label class="search">⌕ <input id="search" type="search" placeholder="Rechercher un restaurant, une ville…"></label><select id="status-filter" aria-label="Filtrer par statut"><option value="all">Tous les statuts</option><option value="pending">En attente</option><option value="active">Actif</option><option value="suspended">Suspendu</option><option value="rejected">Refusé</option></select></div>
+<div class="table-wrap"><table><thead><tr><th>RESTAURANT</th><th>RESPONSABLE</th><th>VILLE</th><th>INSCRIPTION</th><th>STATUT</th><th>ACTIONS</th></tr></thead><tbody id="restaurant-rows"></tbody></table><div class="empty" id="empty" hidden><span>♧</span><strong>Aucun restaurant trouvé</strong><p>Les restaurants créés apparaîtront ici.</p></div></div>
+<div class="panel-foot"><span id="result-count">0 restaurant</span><span>Les statistiques sont calculées à partir des données disponibles dans ce navigateur.</span></div></section>
+<section class="panel" id="domains"><div class="panel-heading"><div><span class="eyebrow dark">DOMAINES</span><h2>Noms de domaine des restaurants</h2><p>Après avoir acheté et pointé le domaine vers le site, cliquez sur « Activer » : les clients arrivent alors directement sur l’espace du restaurant.</p></div></div><div class="table-wrap"><table><thead><tr><th>DOMAINE</th><th>RESTAURANT</th><th>STATUT</th><th>ACTION</th></tr></thead><tbody id="domain-rows"></tbody></table></div><p class="empty-state" id="domains-empty" hidden>Aucun domaine réservé.</p></section>
+<div class="prototype-note"><strong>Mode prototype</strong><span>Données en direct depuis Supabase. La commission (300 FCFA) est comptée quand le restaurant confirme une commande ; les paiements ne sont pas encore automatisés.</span></div>
+</main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="js/supabase-config.js" defer></script><script src="js/super-admin.js" defer></script></body></html>

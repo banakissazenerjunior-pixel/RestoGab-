@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nouveau mot de passe — RestoGab</title><link rel="stylesheet" href="css/style.css"></head>
+<body><main class="signup"><a class="back" href="index.html">← Retour à RestoGab</a><section class="signup-card"><span class="eyebrow dark">Mot de passe</span><h1>Choisissez un<br><em>nouveau mot de passe.</em></h1>
+<p class="intro" id="intro">Vérification du lien de réinitialisation…</p>
+<form id="reset-form" class="restaurant-form" hidden><label>Nouveau mot de passe<input id="new-password" type="password" autocomplete="new-password" minlength="8" required placeholder="8 caractères minimum"></label><label>Confirmer le mot de passe<input id="confirm-password" type="password" autocomplete="new-password" minlength="8" required></label><button class="button primary full" id="reset-btn" type="submit">Enregistrer le mot de passe <span>→</span></button></form>
+<div id="reset-feedback" class="form-feedback" role="status" aria-live="polite" hidden></div>
+<p class="required-note" id="after" hidden><a href="restaurateur-login.html" style="color:#246444;text-decoration:underline">Connexion restaurateur</a> · <a href="super-admin.html" style="color:#246444;text-decoration:underline">Espace Super Admin</a></p>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-config.js"></script><script src="js/reset-password.js"></script></body></html>

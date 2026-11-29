@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Le Délice, restaurant à Libreville : une cuisine préparée avec passion, dans un cadre chaleureux. Découvrez notre menu et réservez votre table.">
+    <meta name="theme-color" content="#315b42">
+    <title>Le Délice – Restaurant</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/restogab-data.js"></script>
+    <script src="js/menu.js" defer></script>
+    <script src="js/app.js" defer></script>
+</head>
+<body>
+
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+    <header class="site-header">
+        <nav class="navbar" aria-label="Navigation principale">
+            <a class="logo" href="#accueil">Le Délice</a>
+
+            <ul class="nav-links">
+                <li><a href="#accueil">Accueil</a></li>
+                <li><a href="#apropos">À propos</a></li>
+                <li><a href="#menu">Notre menu</a></li>
+                <li><a href="#reservation">Réservation</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+
+            <a href="#reservation" class="btn nav-btn">Réserver</a>
+        </nav>
+    </header>
+
+    <main id="contenu">
+
+        <section class="hero" id="accueil">
+            <div class="hero-content">
+                <p class="eyebrow">Bienvenue chez nous</p>
+                <h1>Le goût de la bonne cuisine</h1>
+                <p class="lead">
+                    Découvrez une expérience culinaire exceptionnelle
+                    dans un cadre chaleureux.
+                </p>
+                <a href="#menu" class="btn">Découvrir notre menu</a>
+            </div>
+        </section>
+
+        <section class="about" id="apropos">
+            <div class="about-content">
+                <p class="eyebrow">Notre histoire</p>
+                <h2>Une cuisine préparée avec passion</h2>
+                <p>
+                    Bienvenue au restaurant Le Délice. Nous vous proposons
+                    des plats savoureux, préparés avec des ingrédients de qualité.
+                </p>
+                <a href="#contact" class="btn">Nous contacter</a>
+            </div>
+        </section>
+
+        <section class="menu" id="menu">
+            <div class="section-title">
+                <p class="eyebrow eyebrow-dark">Nos spécialités</p>
+                <h2>Découvrez notre menu</h2>
+            </div>
+
+            <div class="menu-container" id="menu-container">
+                <noscript>Activez JavaScript pour afficher le menu.</noscript>
+            </div>
+        </section>
+
+        <section class="site-gallery" id="galerie" hidden>
+            <div class="section-title"><p class="eyebrow eyebrow-dark">En images</p><h2>Notre restaurant</h2></div>
+            <div class="site-gallery-grid" id="site-gallery-grid"></div>
+        </section>
+
+        <section class="reservation" id="reservation">
+            <div class="section-title">
+                <p class="eyebrow eyebrow-dark">Réservation</p>
+                <h2>Réservez votre table</h2>
+            </div>
+
+            <form class="reservation-form" id="reservation-form" novalidate>
+                <label for="nom">Nom complet</label>
+                <input type="text" id="nom" name="nom" autocomplete="name" required>
+
+                <label for="telephone">Numéro de téléphone</label>
+                <input type="tel" id="telephone" name="telephone" autocomplete="tel" required>
+
+                <div class="form-row">
+                    <div>
+                        <label for="date">Date</label>
+                        <input type="date" id="date" name="date" required>
+                    </div>
+                    <div>
+                        <label for="heure">Heure</label>
+                        <input type="time" id="heure" name="heure" required>
+                    </div>
+                </div>
+
+                <label for="personnes">Nombre de personnes</label>
+                <select id="personnes" name="personnes" required></select>
+
+                <label for="remarque">Remarque (facultatif)</label>
+                <textarea id="remarque" name="remarque" rows="3" placeholder="Anniversaire, allergie, table calme…"></textarea>
+
+                <p class="form-status" id="form-status" role="alert" aria-live="polite"></p>
+
+                <button type="submit" class="btn">Envoyer la demande sur WhatsApp</button>
+                <p class="form-note">Le restaurant confirme votre réservation par WhatsApp.</p>
+            </form>
+        </section>
+
+        <section class="contact" id="contact">
+            <h2>Envie de nous rendre visite ?</h2>
+            <p>Contactez-nous pour réserver votre table.</p>
+            <a href="#contact" class="btn btn-light" data-whatsapp target="_blank" rel="noopener">
+                Réserver sur WhatsApp
+            </a>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <p class="footer-logo">Le Délice</p>
+        <p>© 2026 Le Délice – Tous droits réservés.</p>
+        <p class="admin-footer-link"><a href="admin.html">Administration</a></p>
+    </footer>
+
+</body>
+</html>

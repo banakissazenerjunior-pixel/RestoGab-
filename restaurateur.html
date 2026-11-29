@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#153d2b">
+<title>Inscrire mon restaurant — RestoGab</title>
+<link rel="stylesheet" href="css/restogab.css"><link rel="stylesheet" href="css/restaurateur.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-icon">R</span><span>Resto<span class="brand-accent">Gab</span><small>Les saveurs du Gabon</small></span></a>
+  <nav class="nav"><a href="index.html#restaurants">Restaurants</a><a class="nav-cta" href="index.html">Retour à l'accueil</a></nav>
+</header>
+<main class="signup">
+  <a class="back" href="index.html">← Retour à RestoGab</a>
+  <section class="signup-card">
+    <span class="eyebrow dark">Espace restaurateur</span>
+    <h1>Inscrivez votre<br><em>restaurant.</em></h1>
+    <p class="intro">Remplissez les informations de votre restaurant. À la fin, votre site sera créé et vous pourrez le personnaliser immédiatement.</p>
+    <div class="notice"><strong>Créez votre site restaurant</strong><p>Après l’envoi du formulaire, vous serez dirigé vers votre espace restaurateur pour personnaliser votre site, ajouter vos photos et gérer votre menu. Prototype : les données sont enregistrées dans ce navigateur.</p></div>
+    <form id="restaurant-signup" class="restaurant-form">
+      <h2>Informations du restaurant</h2>
+      <div class="form-grid">
+        <label>Nom du restaurant <span>*</span><input name="restaurant_name" autocomplete="organization" required placeholder="Ex. Le Délice"></label>
+        <label>Type d'établissement <span>*</span><select name="restaurant_type" required><option value="">Choisir un type</option><option>Restaurant</option><option>Snack / fast-food</option><option>Maquis</option><option>Café / pâtisserie</option><option>Traiteur</option><option>Autre</option></select></label>
+        <label>Ville <span>*</span><select name="city" required><option value="">Choisir une ville</option><option>Libreville</option><option>Port-Gentil</option><option>Franceville</option><option>Oyem</option><option>Moanda</option><option>Lambaréné</option><option>Tchibanga</option><option>Autre ville du Gabon</option></select></label>
+        <label>Adresse du restaurant<input name="address" autocomplete="street-address" placeholder="Quartier, rue, repère"></label>
+      </div>
+      <label>Présentation du restaurant<textarea name="description" rows="3" maxlength="500" placeholder="Présentez votre établissement en quelques mots"></textarea><small>500 caractères maximum.</small></label>
+      <h2>Responsable du restaurant</h2>
+      <div class="form-grid">
+        <label>Nom et prénom du responsable <span>*</span><input name="owner_name" autocomplete="name" required placeholder="Votre nom complet"></label>
+        <label>Téléphone <span>*</span><input name="phone" type="tel" autocomplete="tel" required placeholder="Ex. 06 12 34 56"></label>
+        <label>Email professionnel <span>*</span><input name="email" type="email" autocomplete="email" required placeholder="vous@exemple.com"></label>
+        <label>Mot de passe <span>*</span><input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="8 caractères minimum"></label>
+        <label>Extension du domaine<select id="domain-tld"><option value=".ga">.ga (Gabon)</option><option value=".com">.com</option></select></label><label>Nom de domaine <small>(sans « www. », proposé automatiquement)</small><input name="domain" id="restaurant-domain" type="text" autocomplete="off" placeholder="nom-du-restaurant.ga"></label><div class="domain-preview" id="domain-preview" aria-live="polite">Saisissez le nom du restaurant pour voir la suggestion de domaine.</div>
+      </div>
+      <label class="check-row"><input type="checkbox" name="consent" required><span>Je confirme que les informations fournies sont exactes et j'accepte d'être recontacté au sujet de l'inscription de mon restaurant. <b>*</b></span></label>
+      <button class="button primary full" type="submit">Créer mon site et continuer <span>→</span></button>
+      <p class="required-note">* Champs obligatoires</p>
+      <div id="signup-feedback" class="form-feedback" role="status" aria-live="polite" hidden></div>
+    </form>
+  </section>
+</main>
+<footer class="footer"><a class="brand footer-brand" href="index.html"><span class="brand-icon">R</span><span>Resto<span class="brand-accent">Gab</span><small>Les saveurs du Gabon</small></span></a><span>© 2026 RestoGab · Prototype</span></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-config.js"></script><script src="js/restaurateur.js"></script>
+</body>
+</html>
