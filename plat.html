@@ -302,7 +302,7 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
   'use strict';
   var cfg=window.RESTOGAB_SUPABASE_CONFIG,sdk=window.supabase;
   if(!cfg||!sdk||!sdk.createClient){window.RGData=null;return;}
-  var client=sdk.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true}});
+  var client=sdk.createClient(cfg.url,cfg.publishableKey,{auth:{storageKey:'restogab-owner-auth',persistSession:true,autoRefreshToken:true}});
   var UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   function publicUrl(path){if(!path)return '';if(/^(https?:|data:)/i.test(path))return path;return client.storage.from('restaurant-media').getPublicUrl(path).data.publicUrl;}
   function toBlob(dataUrl){var p=dataUrl.split(','),mime=(p[0].match(/:(.*?);/)||[])[1]||'image/jpeg',b=atob(p[1]),n=b.length,u=new Uint8Array(n);while(n--)u[n]=b.charCodeAt(n);return new Blob([u],{type:mime});}

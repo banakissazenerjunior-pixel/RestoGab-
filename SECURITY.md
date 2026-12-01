@@ -42,3 +42,7 @@
 ## Test d'accès du 29/11/2026 (base réelle, transactions annulées)
 22 scénarios interdits testés — tous bloqués : un restaurateur ne peut ni modifier/supprimer/lire les données d'un autre restaurant (restaurant, plats, commandes, réservations, e-mail du propriétaire), ni s'ajouter Super Admin ou membre d'un autre restaurant, ni appeler les fonctions d'administration, ni changer les frais, son statut ou `created_by`, ni marquer ses propres frais comme payés ; un visiteur anonyme ne lit pas les commandes et ne peut ni modifier les restaurants ni insérer une commande directement. Aucune donnée de test n'a été conservée.
 Limites : pas de test de charge, pas de test sur un second restaurateur réel, pas de test du stockage (upload) avec un vrai navigateur.
+
+## Réinitialisation du mot de passe : défaut corrigé (01/12/2026)
+- Défaut : la page de réinitialisation affichait le formulaire dès qu'une session existait dans le navigateur (même sans lien valide) et toutes les pages partageaient la même session ; un Super Admin connecté pouvait ainsi voir son mot de passe modifié via un lien de réinitialisation restaurateur invalide ou expiré.
+- Correction : la page exige un lien de réinitialisation valide, utilise un stockage de session dédié et affiche le compte concerné ; les sessions Super Admin (`restogab-super-admin-auth`) et restaurateur (`restogab-owner-auth`) sont désormais séparées. Après mise à jour, chacun doit se reconnecter une fois.

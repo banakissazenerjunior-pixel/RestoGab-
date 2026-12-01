@@ -108,7 +108,7 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
   tldField.addEventListener('change',function(){domainField.dataset.edited='0';updateDomain();});
   domainField.addEventListener('input',function(){domainField.dataset.edited='1';checkDomain(cleanDomain(domainField.value));});
   const cfg=window.RESTOGAB_SUPABASE_CONFIG,sdk=window.supabase;
-  const client=(cfg&&sdk&&sdk.createClient)?sdk.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true}}):null;
+  const client=(cfg&&sdk&&sdk.createClient)?sdk.createClient(cfg.url,cfg.publishableKey,{auth:{storageKey:'restogab-owner-auth',persistSession:true,autoRefreshToken:true}}):null;
   function show(type,text){feedback.hidden=false;feedback.className='form-feedback '+type;feedback.textContent=text;feedback.scrollIntoView({behavior:'smooth',block:'nearest'});}
   form.addEventListener('submit',async function(event){
     event.preventDefault();

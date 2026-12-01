@@ -36,7 +36,7 @@ var form=document.getElementById('owner-login'),feedback=document.getElementById
 var cfg=window.RESTOGAB_SUPABASE_CONFIG,sdk=window.supabase;
 function message(t,ok){feedback.hidden=false;feedback.className='form-feedback '+(ok?'success':'error');feedback.textContent=t;}
 if(!cfg||!sdk||!sdk.createClient){message('Le service de connexion n’est pas configuré. Réessayez plus tard.',false);return;}
-var client=sdk.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+var client=sdk.createClient(cfg.url,cfg.publishableKey,{auth:{storageKey:'restogab-owner-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 document.getElementById('forgot-btn').addEventListener('click',async function(){
 var email=document.getElementById('owner-email').value.trim().toLowerCase();
 if(!email){message('Saisissez d’abord votre adresse e-mail, puis cliquez sur « Mot de passe oublié ».',false);return;}

@@ -39,11 +39,20 @@ var cfg=window.RESTOGAB_SUPABASE_CONFIG,sdk=window.supabase;
 var form=document.getElementById('reset-form'),intro=document.getElementById('intro'),fb=document.getElementById('reset-feedback');
 function msg(t,ok){fb.hidden=false;fb.className='form-feedback '+(ok?'success':'error');fb.textContent=t;}
 if(!cfg||!sdk||!sdk.createClient){intro.textContent='Service indisponible.';return;}
-var client=sdk.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+// Un lien de réinitialisation valide est OBLIGATOIRE : une session déjà ouverte (restaurateur ou Super Admin) ne suffit jamais.
+var recoveryUrl=/(^|[#&])type=recovery/.test(location.hash)||/[?&]code=/.test(location.search);
+// Stockage de session dédié : cette page ne voit ni ne modifie les sessions « restaurateur » et « Super Admin ».
+var client=sdk.createClient(cfg.url,cfg.publishableKey,{auth:{storageKey:'restogab-reset-auth',persistSession:true,autoRefreshToken:false,detectSessionInUrl:true}});
 var ready=false;
-function show(){ready=true;intro.textContent='Saisissez votre nouveau mot de passe.';form.hidden=false;}
-client.auth.onAuthStateChange(function(ev,session){if(session&&(ev==='PASSWORD_RECOVERY'||ev==='SIGNED_IN'))show();});
-setTimeout(async function(){if(ready)return;var s=await client.auth.getSession();if(s.data.session)show();else{intro.textContent='Lien invalide ou expiré.';msg('Redemandez un lien avec « Mot de passe oublié ? » depuis la page de connexion.',false);document.getElementById('after').hidden=false;}},1500);
+function show(email){ready=true;intro.textContent='Compte concerné : '+(email||'(inconnu)')+'. Saisissez son nouveau mot de passe.';form.hidden=false;document.getElementById('after').hidden=true;fb.hidden=true;}
+function invalid(){intro.textContent='Lien invalide ou expiré.';msg('Redemandez un lien avec « Mot de passe oublié ? » depuis la page de connexion, puis utilisez uniquement le lien du dernier e-mail reçu.',false);document.getElementById('after').hidden=false;}
+client.auth.onAuthStateChange(function(ev,session){if(ev==='PASSWORD_RECOVERY'&&session&&session.user)show(session.user.email);});
+setTimeout(async function(){
+  if(ready)return;
+  if(!recoveryUrl){invalid();return;}
+  var s=await client.auth.getSession();
+  if(s.data&&s.data.session&&s.data.session.user)show(s.data.session.user.email);else invalid();
+},1500);
 form.addEventListener('submit',async function(e){e.preventDefault();
 var a=document.getElementById('new-password').value,b=document.getElementById('confirm-password').value;
 if(a.length<8){msg('Le mot de passe doit contenir au moins 8 caractères.',false);return;}
@@ -51,7 +60,8 @@ if(a!==b){msg('Les deux mots de passe ne correspondent pas.',false);return;}
 document.getElementById('reset-btn').disabled=true;
 var r=await client.auth.updateUser({password:a});
 if(r.error){msg(r.error.message,false);document.getElementById('reset-btn').disabled=false;return;}
-await client.auth.signOut({scope:'global'});form.hidden=true;intro.textContent='Mot de passe mis à jour.';msg('Votre mot de passe a été changé. Vous pouvez vous reconnecter.',true);document.getElementById('after').hidden=false;
+var email=(r.data&&r.data.user&&r.data.user.email)||'';
+await client.auth.signOut({scope:'global'});form.hidden=true;intro.textContent='Mot de passe mis à jour.';msg('Le mot de passe du compte '+email+' a été changé. Vos autres comptes ne sont pas modifiés. Vous pouvez vous reconnecter.',true);document.getElementById('after').hidden=false;
 });
 })();
 

@@ -23,7 +23,7 @@
 <section id="auth-panel" class="panel" style="max-width:760px;margin:24px auto;padding:24px;">
 <div class="panel-heading"><div><span class="eyebrow dark">ACCÈS SÉCURISÉ</span><h2>Connexion Super Admin</h2><p>Connectez-vous ou créez votre compte initial avec Supabase Auth.</p></div></div>
 <form id="auth-form" style="display:grid;gap:12px;max-width:480px;">
-<label>Email<input id="auth-email" type="email" autocomplete="email" required placeholder="votre@email.com" style="display:block;width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;"></label>
+<label>Email<input id="auth-email" name="username" autocomplete="username" type="email" autocomplete="email" required placeholder="votre@email.com" style="display:block;width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;"></label>
 <label>Mot de passe<input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="8 caractères minimum" style="display:block;width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;"></label>
 <label id="code-label">Code d’installation (uniquement pour créer le premier compte)<input id="auth-code" type="text" autocomplete="off" placeholder="RG-XXXXXXXXXXXX" style="display:block;width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;"></label>
 <p style="margin:0;"><button type="button" id="forgot-btn" style="background:none;border:0;padding:0;color:#246444;text-decoration:underline;cursor:pointer;font:inherit;">Mot de passe oublié ?</button></p>
@@ -168,7 +168,7 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
   }
   async function refresh(){try{await Promise.all([loadRestaurants(),loadSettings(),loadStats(),loadDomains(),loadPayments(),loadPaymentNumbers()]);}catch(e){alert('Impossible de charger les données Supabase : '+(e.message||e));}}
   if(!cfg||!sdk||!sdk.createClient){say('Configuration Supabase manquante ou SDK non chargé.',false);return;}
-  supa=sdk.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  supa=sdk.createClient(cfg.url,cfg.publishableKey,{auth:{storageKey:'restogab-super-admin-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   authForm.addEventListener('submit',async function(e){
     e.preventDefault();var email=document.getElementById('auth-email').value.trim().toLowerCase(),password=document.getElementById('auth-password').value;
     document.getElementById('login-btn').disabled=true;

@@ -7,6 +7,9 @@ Site statique (HTML/CSS/JS, chaque page est autonome) + Supabase (Auth, PostgreS
 - **Restaurants, plats, photos, domaines, réservations, commandes** : tables `restaurants`, `restaurant_dishes`, `restaurant_photos`, `restaurant_domains`, `restaurant_reservations`, `restaurant_orders`. Aucune donnée métier n'est stockée dans le navigateur (seule exception : la liste « Mes commandes » du client mémorise les identifiants de ses commandes).
 - **Images** : Storage `restaurant-media` (JPEG/PNG/WebP, 5 Mo max).
 
+## Comptes
+Chaque rôle utilise son propre compte Supabase Auth (une adresse e-mail = un compte) ; ne pas utiliser la même adresse pour le restaurateur et le Super Admin. Les sessions sont séparées dans le navigateur (`restogab-owner-auth`, `restogab-super-admin-auth`).
+
 ## Rôles
 - **Client** (sans compte) : voit les restaurants actifs, crée des réservations et commandes via des fonctions contrôlées (`create_order`, `cancel_order`, `get_order_status`).
 - **Restaurateur** : gère SON restaurant uniquement (plats, images, statut des commandes dont les frais sont reçus, réservations).
