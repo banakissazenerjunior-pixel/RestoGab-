@@ -126,12 +126,11 @@ tr:last-child td{border-bottom:0}
                     <p class="eyebrow">ESPACE DE GESTION</p>
                     <h1 id="page-title">Tableau de bord</h1>
                 </div>
-                <div class="topbar-right"><button class="notification-bell" id="notification-bell" type="button" aria-label="Notifications">🔔 <span id="notification-count">0</span></button><span class="status-dot"></span><span>Mode démonstration</span></div>
+                <div class="topbar-right"><button class="notification-bell" id="notification-bell" type="button" aria-label="Notifications">🔔 <span id="notification-count">0</span></button><span class="status-dot"></span><span>Connecté</span></div>
             </header>
 
             <section class="notice">
-                <strong>Prototype front-end :</strong> les modifications du menu sont enregistrées dans ce navigateur et visibles sur le site public ouvert sur le même appareil. Cette page ne dispose pas encore d'une authentification sécurisée ni d'une base de données partagée.
-            </section>
+                <strong>Données en direct :</strong> vos plats, images, réservations et commandes sont enregistrés dans RestoGab (Supabase) et visibles par vos clients. Les commandes n'apparaissent ici qu'après réception des frais de service par RestoGab (paiement confirmé manuellement).</section>
 
             <section class="view active" id="view-overview">
                 <div class="panel" id="domain-card" style="margin:16px 0;padding:18px;"><h3 style="margin:0 0 8px;">Mon adresse web</h3><p id="domain-main" style="margin:0;font-size:1.1rem;"><strong>—</strong></p><p id="domain-status" style="margin:6px 0 0;"></p><p style="margin:10px 0 0;">Lien direct utilisable dès maintenant : <a id="direct-link" href="#" target="_blank" rel="noopener">—</a></p></div>
@@ -147,7 +146,7 @@ tr:last-child td{border-bottom:0}
                     <article class="stat-card"><span class="stat-icon">↗</span><p>Ventes du jour</p><strong id="stat-sales-today">0</strong><small>Commandes effectivement enregistrées</small></article>
                     <article class="stat-card"><span class="stat-icon">₣</span><p>Chiffre d'affaires du jour</p><strong id="stat-revenue-today">0 FCFA</strong><small>Total des ventes enregistrées aujourd'hui</small></article>
                 </div>
-                <p class="helper-text">Les nouvelles commandes et réservations envoyées depuis le site apparaissent ici avec une notification. Dans ce prototype, elles sont enregistrées sur ce navigateur.</p>
+                <p class="helper-text">Les nouvelles commandes et réservations envoyées depuis le site apparaissent ici avec une notification. Les commandes n'apparaissent qu'une fois les frais de service reçus par RestoGab.</p>
                 <div class="panel">
                     <div class="panel-heading"><div><p class="eyebrow">ACCÈS RAPIDE</p><h3>Gérer votre restaurant</h3></div></div>
                     <div class="quick-actions">
@@ -161,7 +160,7 @@ tr:last-child td{border-bottom:0}
 
             <section class="view" id="view-menu">
                 <div class="section-heading">
-                    <div><p class="eyebrow">CARTE DU RESTAURANT</p><h2>Gestion du menu</h2><p>Les changements enregistrés ici alimentent le menu du site public sur ce navigateur.</p></div>
+                    <div><p class="eyebrow">CARTE DU RESTAURANT</p><h2>Gestion du menu</h2><p>Les changements enregistrés ici mettent à jour le menu de votre site public pour tous vos clients.</p></div>
                     <button class="primary-btn" id="add-dish-btn">＋ Ajouter un plat</button>
                 </div>
                 <div class="panel">
@@ -173,7 +172,7 @@ tr:last-child td{border-bottom:0}
                     </div>
                     <p class="empty-state" id="empty-menu" hidden>Aucun plat pour le moment. Ajoutez votre premier plat.</p>
                 </div>
-                <p class="helper-text">Vous pouvez maintenant choisir directement une photo depuis votre téléphone. Elle sera optimisée et conservée dans ce navigateur.</p>
+                <p class="helper-text">Vous pouvez maintenant choisir directement une photo depuis votre téléphone. Elle sera optimisée puis enregistrée dans le stockage sécurisé de RestoGab.</p>
             </section>
 
             <section class="view" id="view-customize">
@@ -192,7 +191,7 @@ tr:last-child td{border-bottom:0}
                     </div>
                     <p class="customization-message" id="customization-message" role="status" aria-live="polite"></p>
                     <div class="customization-actions"><button type="button" class="secondary-btn" id="reset-customization">Rétablir les images d’origine</button><button type="button" class="primary-btn" id="save-customization">Enregistrer les images</button></div>
-                    <p class="helper-text">Prototype : les images sont optimisées et enregistrées dans le stockage local de ce navigateur. Pour les rendre disponibles à tous les visiteurs et sur tous les appareils, RestoGab devra ensuite utiliser un stockage serveur sécurisé.</p>
+                    <p class="helper-text">Vos images sont optimisées puis enregistrées dans le stockage sécurisé de RestoGab : elles sont visibles par tous vos visiteurs, sur tous les appareils.</p>
                 </div>
             </section>
 
@@ -254,7 +253,7 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
   async function ownerContext(){
     var s=await client.auth.getSession();if(!s.data.session)return null;
     var r=await client.rpc('get_my_restaurant');
-    if(r.error||!r.data)return null;
+    if(r.error)throw r.error;if(!r.data)return null;
     var role=r.data.member_role;delete r.data.member_role;
     return {user:s.data.session.user,restaurant:r.data,role:role};
   }
@@ -381,7 +380,6 @@ var MENU = [];
 /* ===== js/admin.js ===== */
 (function () {
     "use strict";
-    var STORAGE_KEY = "delice-admin-menu-v1";
     var ACTIVITY_KEY = "restogab-activity-v1";
     var NOTIFIED_KEY = "restogab-notified-v1";
     var activity = readActivity();
@@ -398,20 +396,7 @@ var MENU = [];
     var photoInput = document.getElementById("dish-photo");
     var photoPreview = document.getElementById("dish-photo-preview");
 
-    try {
-        var currentId = localStorage.getItem("restogab-current-restaurant-v1");
-        var registered = JSON.parse(localStorage.getItem("restogab-restaurants-v1") || "[]").find(function(r){ return r.id === currentId; });
-        if (registered) {
-            var welcomeHeading = document.querySelector("#view-overview .welcome h2");
-            var welcomeText = document.querySelector("#view-overview .welcome p:not(.eyebrow)");
-            if (welcomeHeading) welcomeHeading.textContent = "Bienvenue, " + (registered.owner_name || "responsable") + " 👋";
-            if (welcomeText) welcomeText.textContent = "Votre espace « " + registered.restaurant_name + " » est prêt. Personnalisez votre site et ajoutez vos plats.";
-            var notice = document.querySelector(".notice");
-            if (notice && new URLSearchParams(window.location.search).get("welcome") === "1") {
-                notice.innerHTML = "<strong>Votre site est créé !</strong> Commencez par personnaliser sa présentation, ajouter votre logo et vos photos, puis configurez votre menu.";
-            }
-        }
-    } catch (e) {}
+    
 
     function imageData(file) { return new Promise(function(resolve,reject){ if(!file || !file.type || !file.type.startsWith("image/")){reject(new Error("Choisissez un fichier image."));return;} var reader=new FileReader(); reader.onerror=reject; reader.onload=function(){ var img=new Image(); img.onerror=reject; img.onload=function(){ var scale=Math.min(1,1400/Math.max(img.width,img.height)); var canvas=document.createElement("canvas"); canvas.width=Math.round(img.width*scale); canvas.height=Math.round(img.height*scale); canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height); resolve(canvas.toDataURL("image/jpeg",0.78)); }; img.src=reader.result; }; reader.readAsDataURL(file); }); }
     photoInput.addEventListener("change",function(){ var file=photoInput.files[0]; if(!file){selectedPhoto="";return;} imageData(file).then(function(data){selectedPhoto=data;photoPreview.src=data;photoPreview.hidden=false;}).catch(function(){selectedPhoto="";document.getElementById("modal-error").textContent="Impossible de lire cette image. Essayez un autre fichier.";}); });
@@ -420,16 +405,7 @@ var MENU = [];
         return String(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
             .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "plat";
     }
-    function loadMenu() {
-        try {
-            var saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-            if (Array.isArray(saved)) return saved;
-        } catch (e) {}
-        return (window.MENU || []).map(function (p) {
-            return {id:p.id, nom:p.nom, description:p.description || "", prix:Number(p.prix)||0,
-                image:p.image || "", disponible:p.disponible !== false};
-        });
-    }
+
     function saveMenu() {
         render();
         if (!ctx) return Promise.reject(new Error("Session expirée. Reconnectez-vous."));
@@ -467,7 +443,15 @@ var MENU = [];
                 render();
                 setInterval(function(){ window.RGData.loadReservations(c.restaurant.id).then(function(r){ dbReservations = r; return reloadOrders(); }).catch(function(){}); }, 30000);
             });
-        }).catch(function(){ window.location.replace("restaurateur-login.html"); });
+        }).catch(function(){
+            ctx = null; // aucune sauvegarde tant que les données n'ont pas été chargées : évite d'écraser un menu existant
+            var err = document.createElement("div"); err.className = "panel"; err.setAttribute("role", "alert");
+            err.style.cssText = "margin:0 0 16px;padding:14px 18px;background:#fdecea;border:1px solid #f1aeb5;";
+            err.appendChild(document.createTextNode("⚠ Connexion indisponible : vos données n'ont pas pu être chargées. Aucune modification n'est enregistrée tant que la connexion n'est pas rétablie. "));
+            var rb = document.createElement("button"); rb.type = "button"; rb.className = "primary-btn"; rb.textContent = "Réessayer"; rb.addEventListener("click", function(){ window.location.reload(); });
+            err.appendChild(rb);
+            var ov = document.getElementById("view-overview"); ov.insertBefore(err, ov.firstChild);
+        });
     })();
     function formatPrice(value) {
         return Number(value || 0).toLocaleString("fr-FR") + " FCFA";
@@ -536,7 +520,7 @@ var MENU = [];
         ordersBody.textContent="";resBody.textContent="";
         activity.orders.slice().reverse().forEach(function(o){var tr=document.createElement("tr");cell(tr,o.ref||o.id||"Commande");cell(tr,(o.item||"Commande reçue")+" · "+(Number(o.price)||0).toLocaleString("fr-FR")+" FCFA");cell(tr,new Date(o.createdAt||Date.now()).toLocaleString("fr-FR"));
             var td=document.createElement("td"),sel=document.createElement("select");
-            [["pending","Nouvelle"],["confirmed","Confirmée"],["completed","Terminée"],["cancelled","Annulée"]].forEach(function(p){var op=document.createElement("option");op.value=p[0];op.textContent=p[1];if(o.rawStatus===p[0])op.selected=true;sel.appendChild(op);});
+            [["pending","Nouvelle — à traiter"],["confirmed","Acceptée"],["completed","Terminée"],["cancelled","Refusée / annulée"]].forEach(function(p){var op=document.createElement("option");op.value=p[0];op.textContent=p[1];if(o.rawStatus===p[0])op.selected=true;sel.appendChild(op);});
             sel.addEventListener("change",function(){sel.disabled=true;window.RGData.updateOrderStatus(o.dbId,sel.value).then(reloadOrders).catch(function(err){alert("Modification impossible : "+(err.message||err));return reloadOrders();});});
             td.appendChild(sel);tr.appendChild(td);ordersBody.appendChild(tr);});
         activity.reservations.slice().reverse().forEach(function(r){var tr=document.createElement("tr");cell(tr,r.name);cell(tr,r.phone);cell(tr,(r.date||"")+" "+(r.time||""));cell(tr,(r.people||r.personnes||"")+" personne(s)");cell(tr,r.note||r.remarque);resBody.appendChild(tr);});

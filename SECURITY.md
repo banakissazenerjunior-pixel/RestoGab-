@@ -38,3 +38,7 @@
 - Le restaurant ne voit ni ne peut confirmer une commande tant que les frais ne sont pas reçus (RLS + trigger).
 - Seul le Super Admin peut marquer les frais reçus ou rembourser (fonctions vérifiant le rôle) ; remboursement avec motif obligatoire contrôlé en base.
 - Le restaurateur ne peut modifier ni le statut des frais ni la commission.
+
+## Test d'accès du 29/11/2026 (base réelle, transactions annulées)
+22 scénarios interdits testés — tous bloqués : un restaurateur ne peut ni modifier/supprimer/lire les données d'un autre restaurant (restaurant, plats, commandes, réservations, e-mail du propriétaire), ni s'ajouter Super Admin ou membre d'un autre restaurant, ni appeler les fonctions d'administration, ni changer les frais, son statut ou `created_by`, ni marquer ses propres frais comme payés ; un visiteur anonyme ne lit pas les commandes et ne peut ni modifier les restaurants ni insérer une commande directement. Aucune donnée de test n'a été conservée.
+Limites : pas de test de charge, pas de test sur un second restaurateur réel, pas de test du stockage (upload) avec un vrai navigateur.

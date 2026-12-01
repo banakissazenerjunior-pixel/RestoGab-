@@ -398,7 +398,7 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
   async function ownerContext(){
     var s=await client.auth.getSession();if(!s.data.session)return null;
     var r=await client.rpc('get_my_restaurant');
-    if(r.error||!r.data)return null;
+    if(r.error)throw r.error;if(!r.data)return null;
     var role=r.data.member_role;delete r.data.member_role;
     return {user:s.data.session.user,restaurant:r.data,role:role};
   }
@@ -785,7 +785,7 @@ var MENU = [];
         var ancien = document.getElementById("mes-commandes");
         if (!cmds.length) { if (ancien) ancien.remove(); return; }
         chargerInfosPaiement().then(function () {
-            return Promise.all(cmds.map(function (c) { return window.RGData.getOrderStatus(c.id).catch(function () { return null; }); }));
+            return Promise.all(cmds.map(function (c) { return window.RGData.getOrderStatus(c.id).catch(function () { return { erreurReseau: true }; }); }));
         }).then(function (statuts) {
             var box = el("section", "", ""); box.id = "mes-commandes";
             box.style.cssText = "max-width:720px;margin:24px auto;padding:16px 20px;border:1px solid #ddd;border-radius:12px;background:#fff;";
@@ -795,7 +795,8 @@ var MENU = [];
                 var s = statuts[i], ref = (s && s.reference) || c.ref || ("#" + String(c.id).slice(0, 8).toUpperCase());
                 var row = el("div", "", ""); row.style.cssText = "padding:10px 0;border-top:1px solid #eee;";
                 var titre = el("strong", "", c.plat + " · " + ref); row.appendChild(titre);
-                if (!s) { row.appendChild(el("p", "", "Commande introuvable.")); box.appendChild(row); return; }
+                if (s && s.erreurReseau) { actif = true; row.appendChild(el("p", "", "⚠ Connexion indisponible : impossible de vérifier le statut pour le moment. Votre commande n'est pas perdue, nouvelle tentative automatique.")); box.appendChild(row); return; }
+                if (!s) { row.appendChild(el("p", "", "Commande introuvable. Si vous avez déjà payé les frais, contactez RestoGab avec votre référence " + ref + ".")); box.appendChild(row); return; }
                 var msg = el("p", "", ""); msg.style.margin = "6px 0 0"; row.appendChild(msg);
                 var wa = function () {
                     var a = el("a", "btn", "Écrire au restaurant sur WhatsApp"); a.style.cssText = "padding:6px 14px;margin:6px 8px 0 0;display:inline-block;";
@@ -947,11 +948,22 @@ var MENU = [];
                 "- Personnes : " + champs["personnes"].value
             ];
             if (champs["remarque"].value.trim()) lignes.push("- Remarque : " + champs["remarque"].value.trim());
-            enregistrerActivite("reservation", {name:champs["nom"].value.trim(), phone:champs["telephone"].value.trim(), date:champs["date"].value, time:champs["heure"].value, people:Number(champs["personnes"].value), note:champs["remarque"].value.trim()});
-            if (window.RGData && restoId) window.RGData.createReservation(restoId, {name:champs["nom"].value.trim(), phone:champs["telephone"].value.trim(), date:champs["date"].value, time:champs["heure"].value, people:Number(champs["personnes"].value), note:champs["remarque"].value.trim()}).catch(function(){});
-
-            message("Ouverture de WhatsApp…", "ok");
+            var donneesResa = {name:champs["nom"].value.trim(), phone:champs["telephone"].value.trim(), date:champs["date"].value, time:champs["heure"].value, people:Number(champs["personnes"].value), note:champs["remarque"].value.trim()};
+            var boutonResa = form.querySelector('button[type="submit"]');
+            if (boutonResa) boutonResa.disabled = true;
             var url = lienWhatsApp(lignes.join("\n"));
+            message("Enregistrement de votre demande…", "ok");
+            if (window.RGData && restoId) {
+                window.RGData.createReservation(restoId, donneesResa).then(function () {
+                    message("Demande enregistrée dans RestoGab. Envoyez le message WhatsApp pour que le restaurant vous confirme.", "ok");
+                }).catch(function (err) {
+                    var trop = err && /Trop de demandes|plus recevoir/i.test(err.message || "");
+                    message(trop ? (err.message || "Trop de demandes récentes.") : "Votre demande n'a pas pu être enregistrée dans RestoGab (connexion ?). Envoyez le message WhatsApp pour réserver.", "error");
+                }).then(function () { setTimeout(function () { if (boutonResa) boutonResa.disabled = false; }, 4000); });
+            } else {
+                message("Envoyez le message WhatsApp pour réserver.", "ok");
+                setTimeout(function () { if (boutonResa) boutonResa.disabled = false; }, 4000);
+            }
             // window.open(..., "noopener") renvoie toujours null : on coupe le lien à la main
             var fenetre = window.open(url, "_blank");
             if (fenetre) { fenetre.opener = null; } else { window.location.href = url; }

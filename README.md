@@ -1,12 +1,7 @@
 # RestoGab
 
-Plateforme multi-restaurants (site statique + Supabase). Chaque page est autonome (style et scripts intégrés).
+Plateforme de commande et de gestion de restaurants (Gabon). Site statique + Supabase.
 
-- `index.html` : accueil RestoGab, liste des restaurants validés (lue depuis Supabase).
-- `restaurant.html?r=<slug>` : site public d'un restaurant (menu, réservation, commande).
-- `plat.html` : fiche d'un plat.
-- `restaurateur.html` / `restaurateur-login.html` / `admin.html` : inscription, connexion et espace du restaurateur.
-- `super-admin.html` : espace Super Admin.
-- `reinitialiser-mot-de-passe.html` : nouveau mot de passe.
+Pages : `index.html` (accueil, restaurants validés), `restaurant.html?r=<slug>`, `plat.html`, `restaurateur.html` (inscription), `restaurateur-login.html`, `admin.html` (espace restaurateur), `super-admin.html`, `reinitialiser-mot-de-passe.html`.
 
-Voir `README_SUPABASE.md` pour la base de données, la sécurité et les domaines.
+Documentation réelle : `README_SUPABASE.md` (fonctionnement, configuration) et `SECURITY.md` (audit). Le paiement des frais de service est MANUEL.

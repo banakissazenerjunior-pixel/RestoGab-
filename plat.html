@@ -315,7 +315,7 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
   async function ownerContext(){
     var s=await client.auth.getSession();if(!s.data.session)return null;
     var r=await client.rpc('get_my_restaurant');
-    if(r.error||!r.data)return null;
+    if(r.error)throw r.error;if(!r.data)return null;
     var role=r.data.member_role;delete r.data.member_role;
     return {user:s.data.session.user,restaurant:r.data,role:role};
   }
@@ -702,7 +702,7 @@ var MENU = [];
         var ancien = document.getElementById("mes-commandes");
         if (!cmds.length) { if (ancien) ancien.remove(); return; }
         chargerInfosPaiement().then(function () {
-            return Promise.all(cmds.map(function (c) { return window.RGData.getOrderStatus(c.id).catch(function () { return null; }); }));
+            return Promise.all(cmds.map(function (c) { return window.RGData.getOrderStatus(c.id).catch(function () { return { erreurReseau: true }; }); }));
         }).then(function (statuts) {
             var box = el("section", "", ""); box.id = "mes-commandes";
             box.style.cssText = "max-width:720px;margin:24px auto;padding:16px 20px;border:1px solid #ddd;border-radius:12px;background:#fff;";
@@ -712,7 +712,8 @@ var MENU = [];
                 var s = statuts[i], ref = (s && s.reference) || c.ref || ("#" + String(c.id).slice(0, 8).toUpperCase());
                 var row = el("div", "", ""); row.style.cssText = "padding:10px 0;border-top:1px solid #eee;";
                 var titre = el("strong", "", c.plat + " · " + ref); row.appendChild(titre);
-                if (!s) { row.appendChild(el("p", "", "Commande introuvable.")); box.appendChild(row); return; }
+                if (s && s.erreurReseau) { actif = true; row.appendChild(el("p", "", "⚠ Connexion indisponible : impossible de vérifier le statut pour le moment. Votre commande n'est pas perdue, nouvelle tentative automatique.")); box.appendChild(row); return; }
+                if (!s) { row.appendChild(el("p", "", "Commande introuvable. Si vous avez déjà payé les frais, contactez RestoGab avec votre référence " + ref + ".")); box.appendChild(row); return; }
                 var msg = el("p", "", ""); msg.style.margin = "6px 0 0"; row.appendChild(msg);
                 var wa = function () {
                     var a = el("a", "btn", "Écrire au restaurant sur WhatsApp"); a.style.cssText = "padding:6px 14px;margin:6px 8px 0 0;display:inline-block;";
@@ -782,7 +783,16 @@ var MENU = [];
               .then(function () { commander.style.pointerEvents = ""; });
         });
         infos.appendChild(commander);
-        infos.appendChild(el("p", "dish-note", "Après le paiement de 300 FCFA de frais de service (non remboursables si vous annulez), votre commande est transmise au restaurant."));
+        var resume = el("p", "dish-note", "");
+        var noteFrais = el("p", "dish-note", "");
+        function majFrais(fee) {
+            var f = Number(fee) || 300, prix = Number(plat.prix) || 0;
+            resume.textContent = "Plat : " + prixFormate(prix) + " (à payer au restaurant) · Frais de service : " + prixFormate(f) + " (à payer maintenant par Mobile Money) · Total à régler : " + prixFormate(prix + f);
+            noteFrais.textContent = "Après le paiement des frais de service (" + prixFormate(f) + ", non remboursables si vous annulez), votre commande est transmise au restaurant. Le paiement des frais est confirmé manuellement par RestoGab.";
+        }
+        majFrais(300);
+        chargerInfosPaiement().then(function (i) { majFrais(i.fee); });
+        infos.appendChild(resume); infos.appendChild(noteFrais);
 
         zone.appendChild(photo(plat, "dish-photo"));
         zone.appendChild(infos);
