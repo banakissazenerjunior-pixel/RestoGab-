@@ -207,7 +207,7 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
     var item=restaurants.find(function(x){return x.id===b.dataset.id;});if(!item)return;
     var action=b.dataset.action;if(!confirm((action==='active'?'Activer ':'Suspendre ')+item.name+' ?'))return;
     b.disabled=true;
-    try{var r=await supa.from('restaurants').update({status:action,updated_at:new Date().toISOString()}).eq('id',item.id);if(r.error)throw r.error;await loadRestaurants();}
+    try{var r=await supa.from('restaurants').update({status:action}).eq('id',item.id);if(r.error)throw r.error;await loadRestaurants();}
     catch(err){alert('Modification refusée : '+(err.message||err));b.disabled=false;}
   });
   search.addEventListener('input',render);filter.addEventListener('change',render);
