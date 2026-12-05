@@ -43,7 +43,7 @@
         <label>Nom et prénom du responsable <span>*</span><input name="owner_name" autocomplete="name" required placeholder="Votre nom complet"></label>
         <label>Téléphone <span>*</span><input name="phone" type="tel" autocomplete="tel" required placeholder="Ex. 06 12 34 56"></label>
         <label>Email professionnel <span>*</span><input name="email" type="email" autocomplete="email" required placeholder="vous@exemple.com"></label>
-        <label>Mot de passe <span>*</span><input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="8 caractères minimum"></label>
+        <label>Mot de passe <span>*</span><input name="password" type="password" autocomplete="new-password" minlength="10" required placeholder="10 caractères minimum"></label>
         <label>Extension du domaine<select id="domain-tld"><option value=".ga">.ga (Gabon)</option><option value=".com">.com</option></select></label><label>Nom de domaine <small>(sans « www. », proposé automatiquement)</small><input name="domain" id="restaurant-domain" type="text" autocomplete="off" placeholder="nom-du-restaurant.ga"></label><div class="domain-preview" id="domain-preview" aria-live="polite">Saisissez le nom du restaurant pour voir la suggestion de domaine.</div>
       </div>
       <label class="check-row"><input type="checkbox" name="consent" required><span>Je confirme que les informations fournies sont exactes et j'accepte d'être recontacté au sujet de l'inscription de mon restaurant. <b>*</b></span></label>
@@ -54,7 +54,7 @@
   </section>
 </main>
 <footer class="footer"><a class="brand footer-brand" href="index.html"><span class="brand-icon">R</span><span>Resto<span class="brand-accent">Gab</span><small>Les saveurs du Gabon</small></span></a><span>© 2026 RestoGab</span></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
 /* ===== js/supabase-config.js ===== */
 // Configuration publique Supabase de RestoGab.
@@ -122,7 +122,7 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
       let r=await client.auth.signUp({email:email,password:password,options:{data:{full_name:get('owner_name')}}});
       if(r.error&&!/already registered/i.test(r.error.message))throw r.error;
       const s=await client.auth.signInWithPassword({email:email,password:password});
-      if(s.error)throw new Error(/invalid login/i.test(s.error.message)?'Cet email est déjà utilisé avec un autre mot de passe. Connectez-vous depuis « Connexion restaurateur ».':s.error.message);
+      if(s.error)throw new Error(/invalid login/i.test(s.error.message)?'Inscription impossible avec ces informations. Si vous avez déjà un compte, utilisez « Connexion restaurateur » ou « Mot de passe oublié ».':s.error.message);
       const rpc=await client.rpc('register_restaurant_for_current_user',{
         p_name:get('restaurant_name'),p_slug:makeSlug(get('restaurant_name')),p_phone:get('phone'),p_city:get('city'),
         p_address:get('address'),p_contact_email:email,p_owner_name:get('owner_name'),p_restaurant_type:get('restaurant_type'),

@@ -17,7 +17,7 @@ Chaque rôle utilise son propre compte Supabase Auth (une adresse e-mail = un co
 Ces règles sont appliquées par la base (RLS + fonctions), pas seulement par l'interface. Détails et audit : `SECURITY.md`.
 
 ## Parcours d'une commande (paiement MANUEL)
-1. Le client clique sur « Commander » : il voit le prix du plat, les frais de service (300 FCFA par défaut, clé `commission` de `platform_settings`) et le total. Une référence `RG-XXXXXX` est créée (statut « en attente de paiement »).
+1. Le client clique sur « Commander » : il voit le prix du plat, les frais de service (100 FCFA par défaut, clé `commission` de `platform_settings`) et le total. Une référence `RG-XXXXXX` est créée (statut « en attente de paiement »).
 2. Il envoie les frais par Airtel Money ou Moov Money (numéros saisis par le Super Admin) avec la référence.
 3. Le Super Admin vérifie le transfert et clique sur « Frais reçus » : la commande est alors transmise au restaurant (qui ne la voit pas avant).
 4. Le restaurant l'accepte ou la refuse ; le client peut l'annuler tant qu'elle n'est pas confirmée (frais conservés s'ils sont déjà payés).

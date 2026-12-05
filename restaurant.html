@@ -244,7 +244,7 @@ a.menu-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0, 
 .site-logo-image{display:block;max-height:52px;max-width:190px;width:auto;object-fit:contain}.site-gallery{padding:75px 7%;background:#fff}.site-gallery[hidden]{display:none}.site-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:1200px;margin:0 auto}.site-gallery-grid img{width:100%;height:260px;object-fit:cover;border-radius:10px;box-shadow:0 3px 14px rgba(0,0,0,.08)}@media(max-width:900px){.site-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.site-gallery{padding:50px 6%}.site-gallery-grid{grid-template-columns:1fr}.site-gallery-grid img{height:230px}}
 
 </style>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
     
     
     
@@ -430,7 +430,6 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
     for(var i=0;i<menu.length;i++){
       var d=menu[i],path=d.imagePath||'';
       if(d.image&&/^data:image\//.test(d.image))path=await uploadImage(restaurantId,'dishes',d.image);
-      else if(d.image&&/^https?:\/\//i.test(d.image)&&d.image.indexOf('/storage/v1/object/public/restaurant-media/')===-1)path=d.image;
       var row={restaurant_id:restaurantId,name:String(d.nom||'').trim().slice(0,100),description:d.description||null,price:Math.max(0,Math.round(Number(d.prix)||0)),image_path:path||null,is_available:d.disponible!==false,position:i};
       if(UUID.test(d.id)){var u=await client.from('restaurant_dishes').update(row).eq('id',d.id);if(u.error)throw u.error;keep[d.id]=1;}
       else{var n=await client.from('restaurant_dishes').insert(row).select('id').single();if(n.error)throw n.error;keep[n.data.id]=1;}

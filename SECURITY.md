@@ -46,3 +46,23 @@ Limites : pas de test de charge, pas de test sur un second restaurateur réel, p
 ## Réinitialisation du mot de passe : défaut corrigé (01/12/2026)
 - Défaut : la page de réinitialisation affichait le formulaire dès qu'une session existait dans le navigateur (même sans lien valide) et toutes les pages partageaient la même session ; un Super Admin connecté pouvait ainsi voir son mot de passe modifié via un lien de réinitialisation restaurateur invalide ou expiré.
 - Correction : la page exige un lien de réinitialisation valide, utilise un stockage de session dédié et affiche le compte concerné ; les sessions Super Admin (`restogab-super-admin-auth`) et restaurateur (`restogab-owner-auth`) sont désormais séparées. Après mise à jour, chacun doit se reconnecter une fois.
+
+## Mise à jour du 4 décembre 2026
+
+Base de données (déjà appliqué, voir `supabase/lot_C/`) :
+- Limite par IP sur `create_order` (60/heure, 25/jour par restaurant) et sur les réservations (12/heure, 8/jour par restaurant). Sans IP lisible, aucune limite par IP n'est appliquée.
+- `restaurant_photos.uploaded_by` n'est plus lisible par les visiteurs.
+
+Pages et en-têtes :
+- `supabase-js` est épinglé à la version 2.119.0 et la CSP n'autorise plus que ce fichier sur jsDelivr.
+- `img-src` est limité à `'self'`, `data:` et le projet Supabase ; les URL d'images externes ne sont plus acceptées pour les plats.
+- Mot de passe : 10 caractères minimum à l'inscription et à la réinitialisation (à régler aussi dans Authentication > Providers > Email du tableau de bord).
+- Le formulaire de création du Super Admin et le code d'installation ont été retirés de `super-admin.html`.
+- Message d'inscription neutre (ne confirme plus qu'un e-mail existe).
+
+Reste à faire dans le tableau de bord Supabase : CAPTCHA, protection contre les mots de passe compromis, SMTP personnalisé, vérification des e-mails, Site URL, MFA du Super Admin.
+
+## Mise à jour du 5 décembre 2026
+- Frais de service client : 100 F par commande ; la commission est figée au paiement.
+- Forfaits restaurateurs (gratuit, standard, business, premium) : colonnes `plan` et `plan_expires_at` non accessibles aux restaurateurs, modifiables uniquement par `admin_set_plan` (Super Admin). Détails dans `supabase/lot_C/03_frais_100f_et_forfaits.md`.
+- Choix du forfait par le restaurateur : la table `plan_requests` est fermée à l'API ; tout passe par `request_plan` (responsable du restaurant uniquement), `admin_list_plan_requests` et `admin_confirm_plan_request` (Super Admin).

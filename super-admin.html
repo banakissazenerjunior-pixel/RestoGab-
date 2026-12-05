@@ -21,16 +21,14 @@
 <div class="sidebar-bottom"><span class="avatar">SA</span><span><strong id="admin-email-label">Super Admin</strong><small>Administrateur RestoGab</small><button type="button" id="logout-btn" style="margin-top:8px;">Déconnexion</button></span></div></aside>
 <main class="main"><header class="topbar"><div><p class="breadcrumb">RestoGab <span>/</span> Super Admin</p><h1>Vue d'ensemble</h1></div><a class="top-action" href="index.html">↗ Voir la plateforme</a></header>
 <section id="auth-panel" class="panel" style="max-width:760px;margin:24px auto;padding:24px;">
-<div class="panel-heading"><div><span class="eyebrow dark">ACCÈS SÉCURISÉ</span><h2>Connexion Super Admin</h2><p>Connectez-vous ou créez votre compte initial avec Supabase Auth.</p></div></div>
+<div class="panel-heading"><div><span class="eyebrow dark">ACCÈS SÉCURISÉ</span><h2>Connexion Super Admin</h2><p>Connectez-vous avec votre compte Super Admin.</p></div></div>
 <form id="auth-form" style="display:grid;gap:12px;max-width:480px;">
 <label>Email<input id="auth-email" name="username" autocomplete="username" type="email" autocomplete="email" required placeholder="votre@email.com" style="display:block;width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;"></label>
-<label>Mot de passe<input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="8 caractères minimum" style="display:block;width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;"></label>
-<label id="code-label">Code d’installation (uniquement pour créer le premier compte)<input id="auth-code" type="text" autocomplete="off" placeholder="RG-XXXXXXXXXXXX" style="display:block;width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;"></label>
+<label>Mot de passe<input id="auth-password" type="password" autocomplete="current-password" required placeholder="Votre mot de passe" style="display:block;width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;"></label>
 <p style="margin:0;"><button type="button" id="forgot-btn" style="background:none;border:0;padding:0;color:#246444;text-decoration:underline;cursor:pointer;font:inherit;">Mot de passe oublié ?</button></p>
-<div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="refresh" type="submit" id="login-btn">Se connecter</button><button class="refresh" type="button" id="signup-btn">Créer mon compte</button></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="refresh" type="submit" id="login-btn">Se connecter</button></div>
 <p id="auth-message" role="status" style="margin:0;"></p>
 </form>
-<div style="margin-top:18px;padding:14px;background:#f5f7f5;border-radius:10px;"><strong>Première création du Super Admin</strong><p style="margin:8px 0;">Créez votre compte, confirmez l’email si demandé, puis ajoutez votre adresse dans la table sécurisée <code>super_admins</code> avec la requête SQL fournie dans le dossier <code>supabase</code> du ZIP. Ensuite reconnectez-vous.</p></div>
 </section>
 <div id="admin-content" hidden>\n<section class="welcome"><div><span class="eyebrow">CENTRE DE CONTRÔLE</span><h2>Bienvenue dans votre espace<br><em>de supervision.</em></h2><p>Suivez les restaurants créés sur RestoGab et gérez leur accès à la plateforme.</p></div><div class="welcome-mark">RG</div></section>
 <section class="stats" id="overview">
@@ -44,14 +42,17 @@
 <button class="refresh" id="save-premium">Enregistrer les paramètres</button><p class="premium-help" id="premium-status">Mode gratuit au lancement. Vous pourrez activer Premium plus tard.</p></div></section>
 <section class="panel" id="restaurants"><div class="panel-heading"><div><span class="eyebrow dark">GESTION DU RÉSEAU</span><h2>Restaurants</h2><p>Consultez les sites créés et gérez les établissements.</p></div><button class="refresh" id="refresh">↻ Actualiser</button></div>
 <div class="toolbar"><label class="search">⌕ <input id="search" type="search" placeholder="Rechercher un restaurant, une ville…"></label><select id="status-filter" aria-label="Filtrer par statut"><option value="all">Tous les statuts</option><option value="pending">En attente</option><option value="active">Actif</option><option value="suspended">Suspendu</option><option value="rejected">Refusé</option></select></div>
-<div class="table-wrap"><table><thead><tr><th>RESTAURANT</th><th>RESPONSABLE</th><th>VILLE</th><th>INSCRIPTION</th><th>STATUT</th><th>ACTIONS</th></tr></thead><tbody id="restaurant-rows"></tbody></table><div class="empty" id="empty" hidden><span>♧</span><strong>Aucun restaurant trouvé</strong><p>Les restaurants créés apparaîtront ici.</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>RESTAURANT</th><th>RESPONSABLE</th><th>VILLE</th><th>INSCRIPTION</th><th>STATUT</th><th>FORFAIT</th><th>ACTIONS</th></tr></thead><tbody id="restaurant-rows"></tbody></table><div class="empty" id="empty" hidden><span>♧</span><strong>Aucun restaurant trouvé</strong><p>Les restaurants créés apparaîtront ici.</p></div></div>
 <div class="panel-foot"><span id="result-count">0 restaurant</span><span>Statistiques calculées côté serveur à partir des données Supabase.</span></div></section>
 <section class="panel" id="payments"><div class="panel-heading"><div><span class="eyebrow dark">FRAIS DE SERVICE</span><h2>Paiements des frais et remboursements</h2><p>Le client paie les frais avec la référence de commande. Cliquez sur « Frais reçus » : la commande est alors transmise au restaurant. Un remboursement exige un motif.</p></div></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:0 0 14px;"><label>Numéro Airtel Money<input id="pay-airtel" type="text" inputmode="tel" placeholder="07 XX XX XX" style="display:block;padding:10px;border:1px solid #ddd;border-radius:8px;"></label><label>Numéro Moov Money<input id="pay-moov" type="text" inputmode="tel" placeholder="06 XX XX XX" style="display:block;padding:10px;border:1px solid #ddd;border-radius:8px;"></label><button class="refresh" type="button" id="pay-save">Enregistrer les numéros</button><span id="pay-msg"></span></div>
 <div class="table-wrap"><table><thead><tr><th>RÉFÉRENCE</th><th>RESTAURANT / PLAT</th><th>DATE</th><th>FRAIS</th><th>ACTION</th></tr></thead><tbody id="payment-rows"></tbody></table></div><p class="empty-state" id="payments-empty" hidden>Aucune commande pour le moment.</p></section>
+<section class="panel" id="plan-requests"><div class="panel-heading"><div><span class="eyebrow dark">FORFAITS</span><h2>Forfaits à encaisser</h2><p>Le restaurateur choisit son forfait et paie par Mobile Money avec la référence PL-…. Confirmez ici dès que l’argent est reçu : le forfait s’active aussitôt.</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>RÉFÉRENCE</th><th>RESTAURANT</th><th>FORFAIT</th><th>MONTANT</th><th>ACTION</th></tr></thead><tbody id="plan-rows"></tbody></table></div>
+<p class="empty-state" id="plans-empty" hidden>Aucune demande en attente.</p></section>
 <section class="panel" id="domains"><div class="panel-heading"><div><span class="eyebrow dark">DOMAINES</span><h2>Noms de domaine des restaurants</h2><p>Après avoir acheté et pointé le domaine vers le site, cliquez sur « Activer » : les clients arrivent alors directement sur l’espace du restaurant.</p></div></div><div class="table-wrap"><table><thead><tr><th>DOMAINE</th><th>RESTAURANT</th><th>STATUT</th><th>ACTION</th></tr></thead><tbody id="domain-rows"></tbody></table></div><p class="empty-state" id="domains-empty" hidden>Aucun domaine réservé.</p></section>
-<div class="prototype-note"><strong>Paiement manuel</strong><span>Données en direct depuis Supabase. Les frais de service (300 FCFA par commande) sont payés à l’avance par Airtel Money / Moov Money et confirmés manuellement par vous via « Frais reçus » : aucune API de paiement n’est connectée. Un remboursement exige un motif et reste à effectuer vous-même.</span></div>
-</main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<div class="prototype-note"><strong>Paiement manuel</strong><span>Données en direct depuis Supabase. Les frais de service (100 FCFA par commande) sont payés à l’avance par Airtel Money / Moov Money et confirmés manuellement par vous via « Frais reçus » : aucune API de paiement n’est connectée. Un remboursement exige un motif et reste à effectuer vous-même.</span></div>
+</main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script><script>
 /* ===== js/supabase-config.js ===== */
 // Configuration publique Supabase de RestoGab.
 // La clé publishable/anon est destinée au navigateur. Ne jamais y placer service_role.
@@ -76,7 +77,7 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
   var rows=document.getElementById('restaurant-rows'),empty=document.getElementById('empty');
   var search=document.getElementById('search'),filter=document.getElementById('status-filter');
   var labels={pending:'En attente',active:'Actif',suspended:'Suspendu'};
-  var COMMISSION_PER_ORDER=300;
+  var PLANS={free:'Pilote',standard:'Standard',business:'Business',premium:'Premium'};
   function say(t,ok){authMessage.textContent=t;authMessage.style.color=ok?'#176b3b':'#a52a2a';}
   function safe(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function date(s){if(!s)return '—';var d=new Date(s);return isNaN(d)?'—':d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'});}
@@ -97,6 +98,17 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
   }
   var REASONS={restaurant_refus:'Le restaurant a refusé',restaurant_sans_reponse:'Pas de réponse sous 15 min',erreur_technique:'Erreur technique RestoGab',double_paiement:'Double paiement / mauvais montant',fraude_abus:'Fraude ou abus du restaurant'};
   var payOrders=[];
+  async function loadPlanRequests(){
+    var r=await supa.rpc('admin_list_plan_requests');if(r.error)throw r.error;var list=r.data||[];
+    document.getElementById('plan-rows').innerHTML=list.map(function(q){return '<tr><td><strong>'+safe(q.reference)+'</strong></td><td>'+safe(q.restaurant)+'</td><td>'+safe(PLANS[q.plan]||q.plan)+' · '+safe(q.months)+' mois</td><td>'+money(q.amount)+'</td><td><button class="action-btn approve" data-plan-ok="'+safe(q.id)+'">Paiement reçu</button></td></tr>';}).join('');
+    document.getElementById('plans-empty').hidden=list.length>0;
+  }
+  document.getElementById('plan-rows').addEventListener('click',async function(e){
+    var b=e.target.closest('button[data-plan-ok]');if(!b)return;
+    if(!confirm('Confirmer la réception du paiement ?'))return;b.disabled=true;
+    try{var r=await supa.rpc('admin_confirm_plan_request',{p_id:b.dataset.planOk});if(r.error)throw r.error;await Promise.all([loadPlanRequests(),loadRestaurants()]);}
+    catch(err){alert('Confirmation refusée : '+(err.message||err));b.disabled=false;}
+  });
   async function loadPayments(){
     var r=await supa.rpc('admin_list_orders');if(r.error)throw r.error;payOrders=r.data||[];
     var body=document.getElementById('payment-rows'),now=Date.now();
@@ -161,12 +173,14 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
       if(status==='pending')actions='<button class="action-btn approve" data-action="active" data-id="'+safe(x.id)+'">Activer</button><button class="action-btn reject" data-action="suspended" data-id="'+safe(x.id)+'">Refuser / suspendre</button>';
       else if(status==='active')actions='<button class="action-btn" data-action="suspended" data-id="'+safe(x.id)+'">Suspendre</button>';
       else actions='<button class="action-btn approve" data-action="active" data-id="'+safe(x.id)+'">Réactiver</button>';
+      var plan=x.plan||'free';
+      var expired=x.plan_expires_at&&new Date(x.plan_expires_at)<new Date();var planCell='<td>'+safe(expired?'Expiré':(PLANS[plan]||plan))+(x.plan_expires_at?'<br><small>'+(expired?'depuis le ':'jusqu’au ')+date(x.plan_expires_at)+'</small>':'')+'</td>';
       var initial=(x.name||'R').trim().charAt(0).toUpperCase();
-      return '<tr><td><div class="restaurant-cell"><span class="rest-avatar">'+safe(initial)+'</span><div><strong>'+safe(x.name||'Restaurant sans nom')+'</strong><small>'+safe(x.restaurant_type||'Établissement')+'</small></div></div></td><td>'+safe(x.owner_name||'—')+'<br><small>'+safe(x.contact_email||'')+' '+safe(x.phone||'')+'</small></td><td>'+safe(x.city||'—')+'</td><td>'+date(x.created_at)+'</td><td><span class="status-pill status-'+safe(status)+'">'+safe(labels[status]||status)+'</span></td><td><div class="actions">'+actions+'</div></td></tr>';
+      return '<tr><td><div class="restaurant-cell"><span class="rest-avatar">'+safe(initial)+'</span><div><strong>'+safe(x.name||'Restaurant sans nom')+'</strong><small>'+safe(x.restaurant_type||'Établissement')+'</small></div></div></td><td>'+safe(x.owner_name||'—')+'<br><small>'+safe(x.contact_email||'')+' '+safe(x.phone||'')+'</small></td><td>'+safe(x.city||'—')+'</td><td>'+date(x.created_at)+'</td><td><span class="status-pill status-'+safe(status)+'">'+safe(labels[status]||status)+'</span></td>'+planCell+'<td><div class="actions">'+actions+'</div></td></tr>';
     }).join('');
     empty.hidden=visible.length>0;document.getElementById('result-count').textContent=visible.length+' restaurant'+(visible.length>1?'s':'');
   }
-  async function refresh(){try{await Promise.all([loadRestaurants(),loadSettings(),loadStats(),loadDomains(),loadPayments(),loadPaymentNumbers()]);}catch(e){alert('Impossible de charger les données Supabase : '+(e.message||e));}}
+  async function refresh(){try{await Promise.all([loadRestaurants(),loadSettings(),loadStats(),loadDomains(),loadPlanRequests(),loadPayments(),loadPaymentNumbers()]);}catch(e){alert('Impossible de charger les données Supabase : '+(e.message||e));}}
   if(!cfg||!sdk||!sdk.createClient){say('Configuration Supabase manquante ou SDK non chargé.',false);return;}
   supa=sdk.createClient(cfg.url,cfg.publishableKey,{auth:{storageKey:'restogab-super-admin-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   authForm.addEventListener('submit',async function(e){
@@ -185,22 +199,7 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
     if(r.error){say(r.error.message,false);return;}
     say('Si un compte existe pour cet email, un lien de réinitialisation vient d’être envoyé.',true);
   });
-  function friendly(err){var m=(err&&err.message)||String(err);return /invalid login/i.test(m)?'Email ou mot de passe incorrect. Si cet email a déjà un compte, utilisez « Mot de passe oublié ? » ou créez le Super Admin avec un autre email.':m;}
-  document.getElementById('signup-btn').addEventListener('click',async function(){
-    var email=document.getElementById('auth-email').value.trim().toLowerCase(),password=document.getElementById('auth-password').value,code=document.getElementById('auth-code').value.trim();
-    if(!email||password.length<8){say('Saisissez un email et un mot de passe d’au moins 8 caractères.',false);return;}
-    if(!code){say('Saisissez le code d’installation pour créer le compte Super Admin.',false);return;}
-    var btn=document.getElementById('signup-btn');btn.disabled=true;
-    try{
-      var r=await supa.auth.signUp({email:email,password:password,options:{data:{setup_code:code}}});
-      if(r.error&&!/already registered/i.test(r.error.message))throw r.error;
-      var s=await supa.auth.signInWithPassword({email:email,password:password});if(s.error)throw s.error;
-      var ok=await verifyAdmin(s.data.user);
-      if(!ok){var c=await supa.rpc('claim_super_admin',{p_code:code});if(c.error)throw c.error;ok=!!c.data;}
-      if(!ok){await supa.auth.signOut();throw new Error('Compte créé, mais le code d’installation est invalide ou déjà utilisé : aucun droit Super Admin accordé.');}
-      say('Compte Super Admin créé. Ouverture de votre espace…',true);setLoggedIn(s.data.user);await refresh();
-    }catch(err){say(friendly(err),false);}finally{btn.disabled=false;}
-  });
+  function friendly(err){var m=(err&&err.message)||String(err);return /invalid login/i.test(m)?'Email ou mot de passe incorrect.':m;}
   document.getElementById('logout-btn').addEventListener('click',async function(){await supa.auth.signOut();setLoggedOut();});
   rows.addEventListener('click',async function(e){
     var b=e.target.closest('button[data-action]');if(!b)return;
