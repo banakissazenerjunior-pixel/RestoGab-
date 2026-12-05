@@ -97,6 +97,15 @@ tr:last-child td{border-bottom:0}
 .notification-panel{position:fixed;z-index:30;right:22px;top:85px;width:min(430px,calc(100vw - 30px));max-height:70vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.16)}.notification-panel[hidden]{display:none}.notification-panel .panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.notification-item{padding:12px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink)}.notification-item:last-child{border-bottom:0}
 .activity-toast{position:fixed;right:22px;bottom:22px;z-index:40;background:#244632;color:#fff;border-radius:10px;padding:15px 20px;box-shadow:0 8px 28px rgba(0,0,0,.2);font-weight:700;font-size:14px;max-width:calc(100vw - 44px)}
 
+#plan-panel h3{font:23px Georgia,serif;margin:4px 0 12px}
+#plan-panel .plan-usage{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+#plan-panel .plan-chip{background:#eef3ee;color:#315b42;border-radius:30px;padding:6px 12px;font-size:12px;font-weight:700}
+#plan-panel .plan-note{background:#fff8e9;border:1px solid #ead9b5;color:#66532f;border-radius:9px;padding:12px 14px;font-size:13px;line-height:1.5;margin:0 0 14px}
+#plan-panel .plan-note.alert{background:#fbeeee;border-color:#e3bcbc;color:#8a2f2f}
+#plan-panel .plan-form{display:grid;gap:10px}
+#plan-panel select{width:100%;border:1px solid #d9ded9;border-radius:7px;padding:12px;background:#fff;color:var(--ink);font:inherit}
+#plan-panel select:focus{outline:2px solid #bfd0c2;border-color:var(--green)}
+@media(min-width:760px){#plan-panel .plan-form{grid-template-columns:minmax(0,1fr) 130px auto;align-items:center}}
 </style>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
     
@@ -418,32 +427,37 @@ var MENU = [];
         rg.client.rpc("get_my_plan").then(function(r) {
             var p = r && r.data; if (!p || !ov) return;
             var old = document.getElementById("plan-panel"); if (old) old.remove();
-            var el = document.createElement("div"); el.className = "panel"; el.id = "plan-panel"; el.style.cssText = "margin:0 0 16px;padding:16px 18px;";
-            function line(t, strong) { var d = document.createElement(strong ? "strong" : "p"); d.textContent = t; d.style.display = "block"; if (!strong) d.style.margin = "6px 0 0"; el.appendChild(d); return d; }
+            var el = document.createElement("div"); el.className = "panel"; el.id = "plan-panel";
             var fmt = function(n) { return Number(n || 0).toLocaleString("fr-FR") + " FCFA"; };
-            line("Mon forfait : " + (p.label || p.plan) + (p.expires_at ? (p.plan === "expired" ? " (depuis le " : " (jusqu’au ") + new Date(p.expires_at).toLocaleDateString("fr-FR") + ")" : ""), true);
-            line("Plats : " + p.used_dishes + "/" + (p.dishes == null ? "illimité" : p.dishes) + " · Commandes payées ce mois-ci : " + p.used_orders_month + "/" + (p.orders_month == null ? "illimité" : p.orders_month));
-            if (p.plan === "expired") line("Votre période d’essai ou votre forfait est terminé : les commandes et les réservations en ligne sont suspendues, et vous ne pouvez plus ajouter de plats. Choisissez un forfait pour reprendre.");
-            else if (p.plan === "free") line("Période pilote offerte d’un mois pour tester RestoGab. Choisissez votre forfait avant la fin pour continuer sans interruption.");
+            function add(tag, cls, text) { var d = document.createElement(tag); if (cls) d.className = cls; if (text != null) d.textContent = text; el.appendChild(d); return d; }
+            add("p", "eyebrow", "MON FORFAIT");
+            add("h3", "", (p.label || p.plan) + (p.expires_at ? (p.plan === "expired" ? " · terminé le " : " · jusqu’au ") + new Date(p.expires_at).toLocaleDateString("fr-FR") : ""));
+            var chips = add("div", "plan-usage");
+            [["Plats", p.used_dishes, p.dishes], ["Commandes payées ce mois", p.used_orders_month, p.orders_month]].forEach(function(c) {
+                var s = document.createElement("span"); s.className = "plan-chip"; s.textContent = c[0] + " : " + c[1] + " / " + (c[2] == null ? "illimité" : c[2]); chips.appendChild(s);
+            });
+            if (p.plan === "expired") add("div", "plan-note alert", "Votre période d’essai ou votre forfait est terminé : les commandes et les réservations en ligne sont suspendues, et vous ne pouvez plus ajouter de plats. Choisissez un forfait pour reprendre.");
+            else if (p.plan === "free") add("div", "plan-note", "Période pilote offerte d’un mois pour tester RestoGab. Choisissez votre forfait avant la fin pour continuer sans interruption.");
             if (p.pending) {
-                var box = line("", false);
-                box.textContent = "Paiement en attente : " + fmt(p.pending.amount) + " pour le forfait " + ((p.catalog && p.catalog[p.pending.plan] && p.catalog[p.pending.plan].label) || p.pending.plan) + " (" + p.pending.months + " mois). Envoyez ce montant par Mobile Money avec la référence " + p.pending.reference + ". Le forfait s’active dès que RestoGab confirme la réception.";
+                var name = (p.catalog && p.catalog[p.pending.plan] && p.catalog[p.pending.plan].label) || p.pending.plan;
+                var box = add("div", "plan-note", "Paiement en attente : " + fmt(p.pending.amount) + " pour le forfait " + name + " (" + p.pending.months + " mois). Envoyez ce montant par Mobile Money avec la référence " + p.pending.reference + ". Le forfait s’active dès que RestoGab confirme la réception.");
                 rg.getPaymentInfo().then(function(pi) {
                     var nums = [pi.airtel ? "Airtel Money : " + pi.airtel : "", pi.moov ? "Moov Money : " + pi.moov : ""].filter(Boolean).join(" · ");
-                    if (nums) line(nums, false);
+                    if (nums) { var n = document.createElement("strong"); n.style.cssText = "display:block;margin-top:8px"; n.textContent = nums; box.appendChild(n); }
                 }).catch(function() {});
             }
             if (p.catalog) {
-                var row = document.createElement("div"); row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;";
+                var form = add("div", "plan-form");
                 var sel = document.createElement("select"), dur = document.createElement("select"), btn = document.createElement("button");
+                sel.setAttribute("aria-label", "Forfait"); dur.setAttribute("aria-label", "Durée");
                 ["standard", "business", "premium"].forEach(function(k) {
                     var c = p.catalog[k]; if (!c) return;
                     var o = document.createElement("option"); o.value = k;
-                    o.textContent = c.label + " — " + (c.price ? fmt(c.price) + "/mois" : "gratuit") + " — " + (c.dishes == null ? "plats illimités" : c.dishes + " plats") + ", " + (c.orders_month == null ? "commandes illimitées" : c.orders_month + " commandes/mois");
+                    o.textContent = c.label + " — " + fmt(c.price) + "/mois — " + (c.dishes == null ? "plats illimités" : c.dishes + " plats") + ", " + (c.orders_month == null ? "commandes illimitées" : c.orders_month + " commandes/mois");
                     if (k === p.plan) o.selected = true; sel.appendChild(o);
                 });
                 [[1, "1 mois"], [3, "3 mois"], [6, "6 mois"], [12, "12 mois"]].forEach(function(d) { var o = document.createElement("option"); o.value = d[0]; o.textContent = d[1]; dur.appendChild(o); });
-                btn.type = "button"; btn.className = "action-btn approve"; btn.textContent = "Choisir ce forfait";
+                btn.type = "button"; btn.className = "primary-btn"; btn.textContent = p.pending ? "Changer de demande" : "Choisir ce forfait";
                 btn.onclick = function() {
                     btn.disabled = true;
                     rg.client.rpc("request_plan", { p_plan: sel.value, p_months: Number(dur.value) }).then(function(x) {
@@ -451,11 +465,12 @@ var MENU = [];
                         renderPlan();
                     });
                 };
-                row.appendChild(sel); row.appendChild(dur); row.appendChild(btn); el.appendChild(row);
+                form.appendChild(sel); form.appendChild(dur); form.appendChild(btn);
             }
             ov.insertBefore(el, ov.firstChild);
         });
     }
+
     (function boot(){
         if (!window.RGData) { window.location.replace("restaurateur-login.html"); return; }
         window.RGData.ownerContext().then(function(c){
