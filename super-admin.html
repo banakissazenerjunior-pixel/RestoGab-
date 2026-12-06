@@ -40,16 +40,6 @@
 <div class="premium-settings"><label class="premium-toggle"><input type="checkbox" id="premium-enabled"><span><strong>Activer le modèle Premium</strong><small>Lorsque désactivé, aucun abonnement n'est exigé des restaurants.</small></span></label>
 <label class="price-field"><span>Prix mensuel de l’abonnement (FCFA)</span><input id="premium-price" type="number" min="0" step="500" placeholder="Prix à définir"></label>
 <button class="refresh" id="save-premium">Enregistrer les paramètres</button><p class="premium-help" id="premium-status">Mode gratuit au lancement. Vous pourrez activer Premium plus tard.</p></div></section>
-<section class="panel" id="demo-mode"><div class="panel-heading"><div><span class="eyebrow dark">MODE DÉMO</span><h2>Pré-inscription d’un restaurant</h2><p>Créez la vitrine d’un restaurant sans son e-mail : un identifiant interne (resto_N@restogab.ga) est généré. Préparez son menu, puis envoyez-lui un lien de revendication par WhatsApp. Tant qu’il n’a pas pris le contrôle, la vitrine est visible mais n’accepte ni commande ni réservation.</p></div></div>
-<form id="demo-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0">
-<input id="demo-name" required maxlength="140" placeholder="Nom du restaurant *" style="padding:11px 12px;border:1px solid #d9ded9;border-radius:8px;font:inherit;width:100%">
-<input id="demo-phone" type="tel" placeholder="WhatsApp du gérant (ex. 077 00 00 00)" style="padding:11px 12px;border:1px solid #d9ded9;border-radius:8px;font:inherit;width:100%">
-<input id="demo-city" placeholder="Ville (ex. Libreville)" style="padding:11px 12px;border:1px solid #d9ded9;border-radius:8px;font:inherit;width:100%">
-<input id="demo-type" placeholder="Type (ex. Restaurant, Snack)" style="padding:11px 12px;border:1px solid #d9ded9;border-radius:8px;font:inherit;width:100%">
-<button class="refresh" type="submit" id="demo-btn">Créer la vitrine démo</button></form>
-<div class="table-wrap"><table><thead><tr><th>VITRINE DÉMO</th><th>IDENTIFIANT INTERNE</th><th>WHATSAPP</th><th>ACTIONS</th></tr></thead><tbody id="demo-rows"></tbody></table></div>
-<p class="empty-state" id="demo-empty" hidden>Aucune vitrine démo en attente de revendication.</p>
-<div id="claim-result" hidden style="margin-top:14px;padding:14px;border:1px solid #cfe0d2;background:#f1f7f2;border-radius:10px"></div></section>
 <section class="panel" id="restaurants"><div class="panel-heading"><div><span class="eyebrow dark">GESTION DU RÉSEAU</span><h2>Restaurants</h2><p>Consultez les sites créés et gérez les établissements.</p></div><button class="refresh" id="refresh">↻ Actualiser</button></div>
 <div class="toolbar"><label class="search">⌕ <input id="search" type="search" placeholder="Rechercher un restaurant, une ville…"></label><select id="status-filter" aria-label="Filtrer par statut"><option value="all">Tous les statuts</option><option value="pending">En attente</option><option value="active">Actif</option><option value="suspended">Suspendu</option><option value="rejected">Refusé</option></select></div>
 <div class="table-wrap"><table><thead><tr><th>RESTAURANT</th><th>RESPONSABLE</th><th>VILLE</th><th>INSCRIPTION</th><th>STATUT</th><th>FORFAIT</th><th>ACTIONS</th></tr></thead><tbody id="restaurant-rows"></tbody></table><div class="empty" id="empty" hidden><span>♧</span><strong>Aucun restaurant trouvé</strong><p>Les restaurants créés apparaîtront ici.</p></div></div>
@@ -104,7 +94,7 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
   }
   async function loadRestaurants(){
     var r=await supa.rpc('admin_list_restaurants');
-    if(r.error)throw r.error;restaurants=r.data||[];render();renderDemos();
+    if(r.error)throw r.error;restaurants=r.data||[];render();
   }
   async function loadStats(){
     var r=await supa.rpc('platform_order_stats');if(r.error)throw r.error;stats=r.data||stats;render();
@@ -121,46 +111,6 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
     if(!confirm('Confirmer la réception du paiement ?'))return;b.disabled=true;
     try{var r=await supa.rpc('admin_confirm_plan_request',{p_id:b.dataset.planOk});if(r.error)throw r.error;await Promise.all([loadPlanRequests(),loadRestaurants()]);}
     catch(err){alert('Confirmation refusée : '+(err.message||err));b.disabled=false;}
-  });
-  function waDigits(phone){var d=String(phone||'').replace(/\D/g,'');if(!d)return '';return d.indexOf('241')===0?d:'241'+d.replace(/^0+/,'');}
-  function renderDemos(){
-    var list=restaurants.filter(function(x){return x.is_demo;});
-    document.getElementById('demo-rows').innerHTML=list.map(function(x){
-      return '<tr><td><strong>'+safe(x.name)+'</strong><br><small>'+safe(x.city||'')+'</small></td><td>'+safe(x.contact_email)+'</td><td>'+(x.phone?safe(x.phone):'<small>Non renseigné</small>')+'</td><td><div class="actions">'
-        +'<a class="action-btn" href="admin.html?r='+encodeURIComponent(x.id)+'" target="_blank" rel="noopener">Préparer le menu</a>'
-        +'<a class="action-btn" href="restaurant.html?r='+encodeURIComponent(x.slug)+'" target="_blank" rel="noopener">Voir la vitrine</a>'
-        +'<button class="action-btn approve" data-claim="'+safe(x.id)+'">Générer un lien de revendication</button></div></td></tr>';
-    }).join('');
-    document.getElementById('demo-empty').hidden=list.length>0;
-  }
-  document.getElementById('demo-form').addEventListener('submit',async function(e){
-    e.preventDefault();var b=document.getElementById('demo-btn');b.disabled=true;
-    try{
-      var args={p_name:document.getElementById('demo-name').value};
-      [['p_phone','demo-phone'],['p_city','demo-city'],['p_restaurant_type','demo-type']].forEach(function(p){var v=document.getElementById(p[1]).value.trim();if(v)args[p[0]]=v;});
-      var r=await supa.rpc('admin_create_demo_restaurant',args);if(r.error)throw r.error;
-      var box=document.getElementById('claim-result');box.hidden=false;box.textContent='Vitrine créée. Identifiant interne : '+r.data.internal_email+'. Préparez maintenant son menu, puis générez le lien de revendication.';
-      e.target.reset();await loadRestaurants();
-    }catch(err){alert('Création impossible : '+(err.message||err));}
-    b.disabled=false;
-  });
-  document.getElementById('demo-rows').addEventListener('click',async function(e){
-    var b=e.target.closest('button[data-claim]');if(!b)return;
-    var x=restaurants.find(function(q){return q.id===b.dataset.claim;});if(!x)return;b.disabled=true;
-    try{
-      var r=await supa.rpc('admin_create_claim_link',{p_restaurant_id:x.id});if(r.error)throw r.error;
-      var link=location.origin+'/revendiquer.html?t='+r.data.token,vitrine=location.origin+'/restaurant.html?r='+x.slug;
-      var txt='Bonjour'+(x.owner_name?' '+x.owner_name:'')+', RestoGab a préparé la vitrine de « '+x.name+' » : '+vitrine+'\nPour prendre le contrôle de votre espace (menu, photos, commandes, réservations), ouvrez votre lien personnel : '+link+'\nCe lien est valable 14 jours et ne sert qu’une fois.';
-      var d=waDigits(x.phone),wa='https://wa.me/'+(d?d:'')+'?text='+encodeURIComponent(txt);
-      var box=document.getElementById('claim-result');box.hidden=false;box.textContent='';
-      var t=document.createElement('p');t.style.cssText='margin:0 0 8px;font-weight:700';t.textContent='Lien de revendication pour « '+x.name+' » (valable jusqu’au '+date(r.data.expires_at)+', usage unique) :';box.appendChild(t);
-      var inp=document.createElement('input');inp.readOnly=true;inp.value=link;inp.style.cssText='width:100%;padding:10px;border:1px solid #cfe0d2;border-radius:8px;font:inherit;margin-bottom:8px';inp.onfocus=function(){inp.select();};box.appendChild(inp);
-      var row=document.createElement('div');row.className='actions';
-      var cp=document.createElement('button');cp.type='button';cp.className='action-btn';cp.textContent='Copier le lien';cp.onclick=function(){inp.select();try{navigator.clipboard.writeText(link);}catch(err){document.execCommand('copy');}cp.textContent='Copié ✓';};row.appendChild(cp);
-      var a=document.createElement('a');a.className='action-btn approve';a.href=wa;a.target='_blank';a.rel='noopener';a.textContent=d?'Envoyer sur WhatsApp':'Ouvrir WhatsApp (choisir le contact)';row.appendChild(a);
-      box.appendChild(row);box.scrollIntoView({behavior:'smooth',block:'nearest'});
-    }catch(err){alert('Lien impossible : '+(err.message||err));}
-    b.disabled=false;
   });
   var REMINDERS=[];
   function waLink(q){

@@ -266,7 +266,7 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
   // Restaurateur connecté + son restaurant actif (sinon null)
   async function ownerContext(){
     var s=await client.auth.getSession();if(!s.data.session)return null;
-    var want=new URLSearchParams(location.search).get('r');var r=await client.rpc('get_my_restaurant',UUID.test(want||'')?{p_restaurant_id:want}:{});
+    var r=await client.rpc('get_my_restaurant');
     if(r.error)throw r.error;if(!r.data)return null;
     var role=r.data.member_role;delete r.data.member_role;
     return {user:s.data.session.user,restaurant:r.data,role:role};
@@ -486,11 +486,7 @@ var MENU = [];
         window.RGData.ownerContext().then(function(c){
             if (!c || (c.restaurant.status !== "active" && c.restaurant.status !== "pending")) { window.location.replace("restaurateur-login.html"); return; }
             ctx = c;
-            if (c.restaurant.is_demo) {
-                var demo = document.createElement("div"); demo.className = "alert-bar off"; demo.setAttribute("role", "status");
-                demo.textContent = "🧪 Vitrine démo « " + c.restaurant.name + " » : vous la préparez pour le gérant, qui en prendra le contrôle avec le lien de revendication. Elle n’accepte ni commande ni réservation tant qu’elle n’est pas revendiquée.";
-                var mainEl = document.querySelector("main.main-area"); if (mainEl) mainEl.insertBefore(demo, mainEl.firstChild);
-            } else { renderPlan(); }
+            renderPlan();
             if (c.restaurant.status === "pending") {
                 var bn = document.createElement("div"); bn.className = "panel"; bn.style.cssText = "margin:0 0 16px;padding:14px 18px;background:#fff7e6;border:1px solid #f0d28a;";
                 bn.textContent = "⏳ Votre restaurant est en attente de validation par RestoGab. Vous pouvez déjà préparer votre menu et vos images ; votre site public sera visible après validation.";
