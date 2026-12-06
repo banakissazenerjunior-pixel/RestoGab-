@@ -106,6 +106,11 @@ tr:last-child td{border-bottom:0}
 #plan-panel select{width:100%;border:1px solid #d9ded9;border-radius:7px;padding:12px;background:#fff;color:var(--ink);font:inherit}
 #plan-panel select:focus{outline:2px solid #bfd0c2;border-color:var(--green)}
 @media(min-width:760px){#plan-panel .plan-form{grid-template-columns:minmax(0,1fr) 130px auto;align-items:center}}
+.alert-bar{position:sticky;top:0;z-index:35;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:11px 16px;font-size:13px;font-weight:700;border-radius:0 0 10px 10px;margin-bottom:12px}
+.alert-bar.off{background:#fff3d6;color:#6b4e0a}.alert-bar.on{background:#e6f1e8;color:#244632}.alert-bar.ring{background:#b3261e;color:#fff;animation:alertpulse 1s infinite}
+@keyframes alertpulse{50%{filter:brightness(1.3)}}
+.alert-bar .alert-actions{display:flex;gap:8px;flex-wrap:wrap}.alert-bar button{border:0;border-radius:8px;padding:9px 14px;font-weight:800;cursor:pointer;background:#fff;color:#244632}
+.alert-bar.off button.main{background:#6b4e0a;color:#fff}
 </style>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
     
@@ -261,7 +266,7 @@ window.RESTOGAB_PLATFORM_HOSTS = ["restogab.com", "restogab.ga"];
   // Restaurateur connecté + son restaurant actif (sinon null)
   async function ownerContext(){
     var s=await client.auth.getSession();if(!s.data.session)return null;
-    var r=await client.rpc('get_my_restaurant');
+    var want=new URLSearchParams(location.search).get('r');var r=await client.rpc('get_my_restaurant',UUID.test(want||'')?{p_restaurant_id:want}:{});
     if(r.error)throw r.error;if(!r.data)return null;
     var role=r.data.member_role;delete r.data.member_role;
     return {user:s.data.session.user,restaurant:r.data,role:role};
@@ -436,8 +441,11 @@ var MENU = [];
             [["Plats", p.used_dishes, p.dishes], ["Commandes payées ce mois", p.used_orders_month, p.orders_month]].forEach(function(c) {
                 var s = document.createElement("span"); s.className = "plan-chip"; s.textContent = c[0] + " : " + c[1] + " / " + (c[2] == null ? "illimité" : c[2]); chips.appendChild(s);
             });
+            var daysLeft = p.expires_at ? Math.ceil((new Date(p.expires_at) - new Date()) / 86400000) : null, alerted = false;
+            if (p.in_grace) { alerted = true; add("div", "plan-note alert", (p.plan === "free" ? "Votre période pilote est terminée" : "Votre forfait est terminé") + ". Vos commandes continuent jusqu’au " + new Date(p.grace_ends_at).toLocaleDateString("fr-FR") + ", puis seront suspendues : " + (p.plan === "free" ? "choisissez un forfait" : "renouvelez-le") + " maintenant."); }
+            else if (p.plan !== "expired" && daysLeft !== null && daysLeft <= 7) { alerted = true; add("div", "plan-note alert", (p.plan === "free" ? "Votre période pilote" : "Votre forfait") + " se termine " + (daysLeft <= 1 ? "aujourd’hui ou demain" : "dans " + daysLeft + " jours") + ". " + (p.plan === "free" ? "Choisissez votre forfait" : "Renouvelez-le") + " pour éviter toute interruption."); }
             if (p.plan === "expired") add("div", "plan-note alert", "Votre période d’essai ou votre forfait est terminé : les commandes et les réservations en ligne sont suspendues, et vous ne pouvez plus ajouter de plats. Choisissez un forfait pour reprendre.");
-            else if (p.plan === "free") add("div", "plan-note", "Période pilote offerte d’un mois pour tester RestoGab. Choisissez votre forfait avant la fin pour continuer sans interruption.");
+            else if (p.plan === "free" && !alerted) add("div", "plan-note", "Période pilote offerte d’un mois pour tester RestoGab. Choisissez votre forfait avant la fin pour continuer sans interruption.");
             if (p.pending) {
                 var name = (p.catalog && p.catalog[p.pending.plan] && p.catalog[p.pending.plan].label) || p.pending.plan;
                 var box = add("div", "plan-note", "Paiement en attente : " + fmt(p.pending.amount) + " pour le forfait " + name + " (" + p.pending.months + " mois). Envoyez ce montant par Mobile Money avec la référence " + p.pending.reference + ". Le forfait s’active dès que RestoGab confirme la réception.");
@@ -457,7 +465,9 @@ var MENU = [];
                     if (k === p.plan) o.selected = true; sel.appendChild(o);
                 });
                 [[1, "1 mois"], [3, "3 mois"], [6, "6 mois"], [12, "12 mois"]].forEach(function(d) { var o = document.createElement("option"); o.value = d[0]; o.textContent = d[1]; dur.appendChild(o); });
-                btn.type = "button"; btn.className = "primary-btn"; btn.textContent = p.pending ? "Changer de demande" : "Choisir ce forfait";
+                btn.type = "button"; btn.className = "primary-btn";
+                function lab() { btn.textContent = p.pending ? "Changer de demande" : (sel.value === p.plan && p.plan !== "free" ? "Renouveler ce forfait" : "Choisir ce forfait"); }
+                sel.onchange = lab; lab();
                 btn.onclick = function() {
                     btn.disabled = true;
                     rg.client.rpc("request_plan", { p_plan: sel.value, p_months: Number(dur.value) }).then(function(x) {
@@ -476,7 +486,11 @@ var MENU = [];
         window.RGData.ownerContext().then(function(c){
             if (!c || (c.restaurant.status !== "active" && c.restaurant.status !== "pending")) { window.location.replace("restaurateur-login.html"); return; }
             ctx = c;
-            renderPlan();
+            if (c.restaurant.is_demo) {
+                var demo = document.createElement("div"); demo.className = "alert-bar off"; demo.setAttribute("role", "status");
+                demo.textContent = "🧪 Vitrine démo « " + c.restaurant.name + " » : vous la préparez pour le gérant, qui en prendra le contrôle avec le lien de revendication. Elle n’accepte ni commande ni réservation tant qu’elle n’est pas revendiquée.";
+                var mainEl = document.querySelector("main.main-area"); if (mainEl) mainEl.insertBefore(demo, mainEl.firstChild);
+            } else { renderPlan(); }
             if (c.restaurant.status === "pending") {
                 var bn = document.createElement("div"); bn.className = "panel"; bn.style.cssText = "margin:0 0 16px;padding:14px 18px;background:#fff7e6;border:1px solid #f0d28a;";
                 bn.textContent = "⏳ Votre restaurant est en attente de validation par RestoGab. Vous pouvez déjà préparer votre menu et vos images ; votre site public sera visible après validation.";
@@ -500,7 +514,8 @@ var MENU = [];
                 Object.keys(customFields).forEach(function(k){ previewCustomImage(k, customization[k] || ""); });
                 dbReservations = res[2]; dbOrders = res[3]; res[2].concat(res[3]).forEach(function(x){ if (notified.indexOf(x.id) < 0) notified.push(x.id); }); saveNotified();
                 render();
-                setInterval(function(){ window.RGData.loadReservations(c.restaurant.id).then(function(r){ dbReservations = r; return reloadOrders(); }).catch(function(){}); }, 30000);
+                RGAlert.onLoad(dbOrders.filter(function(o){ return o.rawStatus === "pending"; }).length);
+                setInterval(function(){ window.RGData.loadReservations(c.restaurant.id).then(function(r){ dbReservations = r; return reloadOrders(); }).catch(function(){}); }, 15000);
             });
         }).catch(function(){
             ctx = null; // aucune sauvegarde tant que les données n'ont pas été chargées : évite d'écraser un menu existant
@@ -596,11 +611,70 @@ var MENU = [];
         notifications.slice().reverse().slice(0,20).forEach(function(n){var item=document.createElement("p");item.className="notification-item";item.textContent=n.text+" · "+new Date(n.createdAt).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});list.appendChild(item);});
         document.getElementById("notification-count").textContent=notifications.length;
     }
+
+    var RGAlert = (function() {
+        var actx = null, enabled = false, loop = null, blink = null, unacked = 0, newOrders = 0, pendingLoad = 0, bar = null, baseTitle = document.title;
+        function beep() {
+            if (!actx) return;
+            var t = actx.currentTime;
+            [880, 1175, 880, 1175].forEach(function(f, i) {
+                var o = actx.createOscillator(), g = actx.createGain(), at = t + i * 0.22;
+                o.type = "sine"; o.frequency.value = f;
+                g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.6, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.2);
+                o.connect(g); g.connect(actx.destination); o.start(at); o.stop(at + 0.21);
+            });
+            try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) {}
+        }
+        function lockScreen() { try { if ("wakeLock" in navigator) navigator.wakeLock.request("screen").catch(function() {}); } catch (e) {} }
+        function btn(label, cls, fn) { var b = document.createElement("button"); b.type = "button"; b.className = cls || ""; b.textContent = label; b.onclick = fn; return b; }
+        function paint() {
+            if (!bar) {
+                bar = document.createElement("div"); bar.className = "alert-bar"; bar.setAttribute("role", "status"); bar.setAttribute("aria-live", "polite");
+                var main = document.querySelector("main.main-area"); if (main) main.insertBefore(bar, main.firstChild); else return;
+            }
+            bar.textContent = "";
+            var txt = document.createElement("span"), acts = document.createElement("div"); acts.className = "alert-actions";
+            if (unacked > 0) { bar.className = "alert-bar ring"; txt.textContent = "🔔 " + unacked + " nouvelle(s) commande(s) ou réservation(s) à traiter !"; acts.appendChild(btn("Voir", "main", ack)); }
+            else if (pendingLoad > 0) { bar.className = "alert-bar " + (enabled ? "on" : "off"); txt.textContent = "📋 " + pendingLoad + " commande(s) en attente de traitement."; acts.appendChild(btn("Voir", "main", ack)); }
+            else if (enabled) { bar.className = "alert-bar on"; txt.textContent = "🔔 Alertes sonores activées. Gardez cette page ouverte pendant le service."; acts.appendChild(btn("Tester le son", "", beep)); }
+            else { bar.className = "alert-bar off"; txt.textContent = "🔕 Alertes sonores désactivées. Touchez pour les activer et ne manquer aucune commande."; }
+            if (!enabled) acts.appendChild(btn("Activer le son", "main", enable));
+            bar.appendChild(txt); bar.appendChild(acts);
+        }
+        function startRing() {
+            if (enabled) { beep(); if (!loop) loop = setInterval(beep, 6000); }
+            if (!blink) { var on = false; blink = setInterval(function() { on = !on; document.title = on ? "🔔 Nouvelle commande !" : baseTitle; }, 1000); }
+        }
+        function stopRing() { if (loop) { clearInterval(loop); loop = null; } if (blink) { clearInterval(blink); blink = null; } document.title = baseTitle; }
+        function enable() {
+            try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { alert("Le son n’est pas disponible sur cet appareil."); return; }
+            enabled = true; beep(); lockScreen();
+            try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (e) {}
+            if (unacked > 0) startRing();
+            paint();
+        }
+        function ack() {
+            unacked = 0; pendingLoad = 0; stopRing();
+            var target = document.getElementById(newOrders > 0 || !document.getElementById("nav-reservations") ? "nav-orders" : "nav-reservations");
+            newOrders = 0;
+            var nb = target && target.closest("button"); if (nb) nb.click();
+            paint();
+        }
+        document.addEventListener("visibilitychange", function() { if (enabled && document.visibilityState === "visible") lockScreen(); });
+        return {
+            onLoad: function(pending) { pendingLoad = pending || 0; paint(); },
+            onNew: function(nO, nR) {
+                unacked += nO + nR; newOrders += nO; startRing(); paint();
+                try { if (document.hidden && "Notification" in window && Notification.permission === "granted") new Notification("RestoGab — " + (nO ? "nouvelle commande" : "nouvelle réservation"), { tag: "restogab-alert" }); } catch (e) {}
+            }
+        };
+    })();
     function checkNewActivity(){
         activity=readActivity();var all=activity.orders.map(function(x){return Object.assign({type:"order"},x);}).concat(activity.reservations.map(function(x){return Object.assign({type:"reservation"},x);}));
-        var latest=null;
-        all.forEach(function(x){var key=x.id||x.createdAt;if(!key||notified.indexOf(key)>=0)return;notified.push(key);latest={text:x.type==="order"?"Nouvelle commande reçue":"Nouvelle réservation reçue",createdAt:x.createdAt||Date.now()};notifications.push(latest);});
+        var latest=null,newO=0,newR=0;
+        all.forEach(function(x){var key=x.id||x.createdAt;if(!key||notified.indexOf(key)>=0)return;notified.push(key);if(x.type==="order")newO++;else newR++;latest={text:x.type==="order"?"Nouvelle commande reçue":"Nouvelle réservation reçue",createdAt:x.createdAt||Date.now()};notifications.push(latest);});
         saveNotified();renderActivity();
+        if(newO||newR){RGAlert.onNew(newO,newR);}
         if(latest){var toast=document.getElementById("activity-toast");if(!toast){toast=document.createElement("div");toast.id="activity-toast";toast.className="activity-toast";toast.setAttribute("role","status");toast.setAttribute("aria-live","polite");document.body.appendChild(toast);}toast.textContent="🔔 "+latest.text;toast.hidden=false;}
     }
     window.addEventListener("storage",function(e){if(e.key===ACTIVITY_KEY){checkNewActivity();}});

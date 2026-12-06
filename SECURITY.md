@@ -66,3 +66,15 @@ Reste à faire dans le tableau de bord Supabase : CAPTCHA, protection contre les
 - Frais de service client : 100 F par commande ; la commission est figée au paiement.
 - Forfaits restaurateurs (gratuit, standard, business, premium) : colonnes `plan` et `plan_expires_at` non accessibles aux restaurateurs, modifiables uniquement par `admin_set_plan` (Super Admin). Détails dans `supabase/lot_C/03_frais_100f_et_forfaits.md`.
 - Choix du forfait par le restaurateur : la table `plan_requests` est fermée à l'API ; tout passe par `request_plan` (responsable du restaurant uniquement), `admin_list_plan_requests` et `admin_confirm_plan_request` (Super Admin).
+
+## Alertes de commandes (5 décembre 2026)
+- `admin.html` : barre d'alerte (sonnerie répétée toutes les 6 s, vibration, titre clignotant, notification du navigateur quand l'onglet est caché) jusqu'à ce que le restaurateur touche « Voir ». Le son demande un toucher par session (règle des navigateurs). L'écran est maintenu allumé quand c'est possible.
+- Les commandes et réservations sont relues toutes les 15 secondes ; les commandes déjà en attente au chargement de la page sont signalées.
+- Limite : si la page est fermée ou le téléphone verrouillé, aucune alerte n'est émise (il faudrait des notifications push ou WhatsApp automatique).
+
+## Mode démo / pré-inscription (5 décembre 2026)
+- Le Super Admin crée la vitrine d'un restaurant sans e-mail du gérant (`admin_create_demo_restaurant`) : identifiant interne `resto_N@restogab.ga` (simple libellé, aucun compte de connexion créé), restaurant actif mais marqué `is_demo`. Le Super Admin en est membre (propriétaire) le temps de préparer le menu via `admin.html?r=<id>`.
+- Tant que la vitrine n'est pas revendiquée : visible publiquement, mais `create_order` et les réservations sont refusés.
+- Lien de revendication (`admin_create_claim_link`) : jeton aléatoire de 64 caractères hexadécimaux, stocké haché (SHA-256), valable 14 jours, usage unique ; un nouveau lien annule le précédent. Le gérant ouvre `revendiquer.html`, crée son compte (ou se connecte) et `claim_restaurant` lui transfère la propriété : l'administrateur est retiré des membres, l'e-mail de contact devient celui du gérant, et le mois pilote démarre à ce moment.
+- Les tables `restaurant_claims` et la séquence des identifiants sont fermées à l'API.
+- À savoir : toute personne qui détient le lien peut revendiquer la vitrine tant qu'il est valide ; il faut l'envoyer uniquement au gérant.
