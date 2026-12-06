@@ -67,7 +67,8 @@ Reste à faire dans le tableau de bord Supabase : CAPTCHA, protection contre les
 - Forfaits restaurateurs (gratuit, standard, business, premium) : colonnes `plan` et `plan_expires_at` non accessibles aux restaurateurs, modifiables uniquement par `admin_set_plan` (Super Admin). Détails dans `supabase/lot_C/03_frais_100f_et_forfaits.md`.
 - Choix du forfait par le restaurateur : la table `plan_requests` est fermée à l'API ; tout passe par `request_plan` (responsable du restaurant uniquement), `admin_list_plan_requests` et `admin_confirm_plan_request` (Super Admin).
 
-## Alertes de commandes (5 décembre 2026)
-- `admin.html` : barre d'alerte (sonnerie répétée toutes les 6 s, vibration, titre clignotant, notification du navigateur quand l'onglet est caché) jusqu'à ce que le restaurateur touche « Voir ». Le son demande un toucher par session (règle des navigateurs). L'écran est maintenu allumé quand c'est possible.
-- Les commandes et réservations sont relues toutes les 15 secondes ; les commandes déjà en attente au chargement de la page sont signalées.
+## Alertes de commandes (mis à jour le 6 décembre 2026)
+- `admin.html` : à l'arrivée d'une commande ou d'une réservation, une fenêtre plein écran affiche le détail avec un grand bouton « OK, vu ». Le son (répété toutes les 6 s) s'arrête dès qu'on touche « OK, vu », « Voir la liste », la touche Échap, la cloche, ou l'onglet Commandes ou Réservations ; il s'arrête aussi tout seul après 30 secondes. La barre rouge en haut de page reste jusqu'à l'acquittement.
+- Le son demande un toucher par session (règle des navigateurs) : « OK, vu » le débloque aussi pour les alertes suivantes. L'écran est maintenu allumé quand c'est possible.
+- Les commandes et réservations sont relues toutes les 15 secondes ; les commandes déjà en attente au chargement sont signalées.
 - Limite : si la page est fermée ou le téléphone verrouillé, aucune alerte n'est émise (il faudrait des notifications push ou WhatsApp automatique).

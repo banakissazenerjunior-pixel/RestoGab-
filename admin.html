@@ -111,6 +111,14 @@ tr:last-child td{border-bottom:0}
 @keyframes alertpulse{50%{filter:brightness(1.3)}}
 .alert-bar .alert-actions{display:flex;gap:8px;flex-wrap:wrap}.alert-bar button{border:0;border-radius:8px;padding:9px 14px;font-weight:800;cursor:pointer;background:#fff;color:#244632}
 .alert-bar.off button.main{background:#6b4e0a;color:#fff}
+.alert-overlay{position:fixed;inset:0;z-index:9999;background:rgba(20,28,22,.62);display:flex;align-items:center;justify-content:center;padding:18px}
+.alert-card{background:#fff;border-radius:18px;max-width:440px;width:100%;padding:26px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);border-top:8px solid #b3261e}
+.alert-card h2{margin:0 0 12px;font:700 26px Georgia,serif;color:#b3261e}
+.alert-card ul{list-style:none;margin:0 0 18px;padding:0;text-align:left;font-size:15px;line-height:1.5}
+.alert-card li{padding:9px 12px;background:#f5f7f5;border-radius:9px;margin-bottom:7px}
+.alert-card .alert-ok{display:block;width:100%;border:0;border-radius:12px;padding:17px;font:800 20px inherit;background:#2e6b45;color:#fff;cursor:pointer}
+.alert-card .alert-see{display:block;width:100%;margin-top:10px;border:1px solid #c9d3cb;border-radius:12px;padding:13px;font:700 15px inherit;background:#fff;color:#244632;cursor:pointer}
+.alert-card .alert-note{margin:12px 0 0;font-size:12px;color:#6b7a70}
 </style>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
     
@@ -609,7 +617,7 @@ var MENU = [];
     }
 
     var RGAlert = (function() {
-        var actx = null, enabled = false, loop = null, blink = null, unacked = 0, newOrders = 0, pendingLoad = 0, bar = null, baseTitle = document.title;
+        var actx = null, enabled = false, loop = null, autoStop = null, blink = null, unacked = 0, newOrders = 0, pendingLoad = 0, bar = null, overlay = null, details = [], baseTitle = document.title;
         function beep() {
             if (!actx) return;
             var t = actx.currentTime;
@@ -623,6 +631,10 @@ var MENU = [];
         }
         function lockScreen() { try { if ("wakeLock" in navigator) navigator.wakeLock.request("screen").catch(function() {}); } catch (e) {} }
         function btn(label, cls, fn) { var b = document.createElement("button"); b.type = "button"; b.className = cls || ""; b.textContent = label; b.onclick = fn; return b; }
+        function silence() { if (loop) { clearInterval(loop); loop = null; } if (autoStop) { clearTimeout(autoStop); autoStop = null; } }
+        function stopAll() { silence(); if (blink) { clearInterval(blink); blink = null; } document.title = baseTitle; }
+        function closeOverlay() { if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay); overlay = null; }
+        function unlockAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); enabled = true; lockScreen(); } catch (e) {} }
         function paint() {
             if (!bar) {
                 bar = document.createElement("div"); bar.className = "alert-bar"; bar.setAttribute("role", "status"); bar.setAttribute("aria-live", "polite");
@@ -630,18 +642,37 @@ var MENU = [];
             }
             bar.textContent = "";
             var txt = document.createElement("span"), acts = document.createElement("div"); acts.className = "alert-actions";
-            if (unacked > 0) { bar.className = "alert-bar ring"; txt.textContent = "🔔 " + unacked + " nouvelle(s) commande(s) ou réservation(s) à traiter !"; acts.appendChild(btn("Voir", "main", ack)); }
-            else if (pendingLoad > 0) { bar.className = "alert-bar " + (enabled ? "on" : "off"); txt.textContent = "📋 " + pendingLoad + " commande(s) en attente de traitement."; acts.appendChild(btn("Voir", "main", ack)); }
-            else if (enabled) { bar.className = "alert-bar on"; txt.textContent = "🔔 Alertes sonores activées. Gardez cette page ouverte pendant le service."; acts.appendChild(btn("Tester le son", "", beep)); }
+            if (unacked > 0) {
+                bar.className = "alert-bar ring"; txt.textContent = "🔔 " + unacked + " nouvelle(s) commande(s) ou réservation(s) à traiter !";
+                acts.appendChild(btn("OK, vu", "main", acknowledge)); acts.appendChild(btn("Voir", "", ack));
+            } else if (pendingLoad > 0) {
+                bar.className = "alert-bar " + (enabled ? "on" : "off"); txt.textContent = "📋 " + pendingLoad + " commande(s) en attente de traitement."; acts.appendChild(btn("Voir", "main", ack));
+            } else if (enabled) { bar.className = "alert-bar on"; txt.textContent = "🔔 Alertes sonores activées. Gardez cette page ouverte pendant le service."; acts.appendChild(btn("Tester le son", "", beep)); }
             else { bar.className = "alert-bar off"; txt.textContent = "🔕 Alertes sonores désactivées. Touchez pour les activer et ne manquer aucune commande."; }
             if (!enabled) acts.appendChild(btn("Activer le son", "main", enable));
             bar.appendChild(txt); bar.appendChild(acts);
         }
+        function showOverlay() {
+            if (!overlay) {
+                overlay = document.createElement("div"); overlay.className = "alert-overlay"; overlay.setAttribute("role", "alertdialog"); overlay.setAttribute("aria-modal", "true");
+                document.body.appendChild(overlay);
+            }
+            overlay.textContent = "";
+            var card = document.createElement("div"); card.className = "alert-card";
+            var h = document.createElement("h2"); h.textContent = unacked > 1 ? "🔔 " + unacked + " nouveautés !" : (newOrders > 0 ? "🔔 Nouvelle commande !" : "🔔 Nouvelle réservation !"); card.appendChild(h);
+            var ul = document.createElement("ul");
+            details.slice(-4).forEach(function(d) { var li = document.createElement("li"); li.textContent = d; ul.appendChild(li); });
+            if (details.length > 4) { var more = document.createElement("li"); more.textContent = "… et " + (details.length - 4) + " autre(s)"; ul.appendChild(more); }
+            card.appendChild(ul);
+            card.appendChild(btn("OK, vu", "alert-ok", acknowledge));
+            card.appendChild(btn("Voir la liste", "alert-see", ack));
+            var note = document.createElement("p"); note.className = "alert-note"; note.textContent = "Le son s’arrête dès que vous touchez « OK, vu »."; card.appendChild(note);
+            overlay.appendChild(card);
+        }
         function startRing() {
-            if (enabled) { beep(); if (!loop) loop = setInterval(beep, 6000); }
+            if (enabled) { beep(); if (!loop) loop = setInterval(beep, 6000); if (autoStop) clearTimeout(autoStop); autoStop = setTimeout(silence, 30000); }
             if (!blink) { var on = false; blink = setInterval(function() { on = !on; document.title = on ? "🔔 Nouvelle commande !" : baseTitle; }, 1000); }
         }
-        function stopRing() { if (loop) { clearInterval(loop); loop = null; } if (blink) { clearInterval(blink); blink = null; } document.title = baseTitle; }
         function enable() {
             try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { alert("Le son n’est pas disponible sur cet appareil."); return; }
             enabled = true; beep(); lockScreen();
@@ -649,28 +680,37 @@ var MENU = [];
             if (unacked > 0) startRing();
             paint();
         }
+        // « OK, vu » : coupe le son, ferme la fenêtre, remet le compteur à zéro (sans changer d'écran)
+        function acknowledge() {
+            if (!enabled) unlockAudio();
+            unacked = 0; pendingLoad = 0; newOrders = 0; details = []; stopAll(); closeOverlay(); paint();
+        }
+        // « Voir » : idem, et ouvre la liste concernée
         function ack() {
-            unacked = 0; pendingLoad = 0; stopRing();
-            var target = document.getElementById(newOrders > 0 || !document.getElementById("nav-reservations") ? "nav-orders" : "nav-reservations");
-            newOrders = 0;
+            var goOrders = newOrders > 0 || !document.getElementById("nav-reservations");
+            acknowledge();
+            var target = document.getElementById(goOrders ? "nav-orders" : "nav-reservations");
             var nb = target && target.closest("button"); if (nb) nb.click();
-            paint();
         }
         document.addEventListener("visibilitychange", function() { if (enabled && document.visibilityState === "visible") lockScreen(); });
+        document.addEventListener("keydown", function(e) { if (e.key === "Escape" && overlay) acknowledge(); });
         return {
             onLoad: function(pending) { pendingLoad = pending || 0; paint(); },
-            onNew: function(nO, nR) {
-                unacked += nO + nR; newOrders += nO; startRing(); paint();
+            acknowledge: acknowledge,
+            onNew: function(nO, nR, det) {
+                unacked += nO + nR; newOrders += nO; details = details.concat(det || []); startRing(); showOverlay(); paint();
                 try { if (document.hidden && "Notification" in window && Notification.permission === "granted") new Notification("RestoGab — " + (nO ? "nouvelle commande" : "nouvelle réservation"), { tag: "restogab-alert" }); } catch (e) {}
             }
         };
     })();
+    ["orders", "reservations"].forEach(function(v) { var b = document.querySelector('.side-link[data-view="' + v + '"]'); if (b) b.addEventListener("click", function() { RGAlert.acknowledge(); }); });
+    document.getElementById("notification-bell").addEventListener("click", function() { RGAlert.acknowledge(); });
     function checkNewActivity(){
         activity=readActivity();var all=activity.orders.map(function(x){return Object.assign({type:"order"},x);}).concat(activity.reservations.map(function(x){return Object.assign({type:"reservation"},x);}));
-        var latest=null,newO=0,newR=0;
-        all.forEach(function(x){var key=x.id||x.createdAt;if(!key||notified.indexOf(key)>=0)return;notified.push(key);if(x.type==="order")newO++;else newR++;latest={text:x.type==="order"?"Nouvelle commande reçue":"Nouvelle réservation reçue",createdAt:x.createdAt||Date.now()};notifications.push(latest);});
+        var latest=null,newO=0,newR=0,det=[];
+        all.forEach(function(x){var key=x.id||x.createdAt;if(!key||notified.indexOf(key)>=0)return;notified.push(key);if(x.type==="order"){newO++;det.push("🛍 "+(x.item||"Commande")+(x.price?" · "+Number(x.price).toLocaleString("fr-FR")+" FCFA":"")+(x.ref?" ("+x.ref+")":""));}else{newR++;det.push("📅 "+(x.name||"Client")+" · "+(x.date||"")+" "+(x.time||"")+" · "+(x.people||x.personnes||"?")+" pers.");}latest={text:x.type==="order"?"Nouvelle commande reçue":"Nouvelle réservation reçue",createdAt:x.createdAt||Date.now()};notifications.push(latest);});
         saveNotified();renderActivity();
-        if(newO||newR){RGAlert.onNew(newO,newR);}
+        if(newO||newR){RGAlert.onNew(newO,newR,det);}
         if(latest){var toast=document.getElementById("activity-toast");if(!toast){toast=document.createElement("div");toast.id="activity-toast";toast.className="activity-toast";toast.setAttribute("role","status");toast.setAttribute("aria-live","polite");document.body.appendChild(toast);}toast.textContent="🔔 "+latest.text;toast.hidden=false;}
     }
     window.addEventListener("storage",function(e){if(e.key===ACTIVITY_KEY){checkNewActivity();}});
